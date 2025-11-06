@@ -152,7 +152,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['update_file_name'])) 
                             <span></span>
                             <span></span>
                             <span></span>
-                            
                         </div>
                         <div class="search-box pull-left">
                             <form action="#">
@@ -165,16 +164,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['update_file_name'])) 
                         <ul class="notification-area pull-right">
                             <li id="full-view"><i class="ti-fullscreen"></i></li>
                             <li id="full-view-exit"><i class="ti-zoom-out"></i></li>
-                            <li class="dropdown">
-                                <i class="ti-bell dropdown-toggle" data-toggle="dropdown">
-                                    <span>2</span>
-                                </i>
-                                <!-- notifications content here -->
-                            </li>
-                            <li class="dropdown">
-                                <i class="fa fa-envelope-o dropdown-toggle" data-toggle="dropdown"><span>3</span></i>
-                                <!-- messages content here -->
-                            </li>
+                            <li class="dropdown"></li>
                             <li class="settings-btn">
                                 <i class="ti-settings"></i>
                             </li>
@@ -233,12 +223,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['update_file_name'])) 
                                 }
                             }
                             ?>
-                            <h4 class="user-name dropdown-toggle" data-toggle="dropdown"><?php echo $display_name; ?> <i class="fa fa-angle-down"></i></h4>
-                            <div class="dropdown-menu">
-                                <a class="dropdown-item" href="#">Message</a>
-                                <a class="dropdown-item" href="#">Settings</a>
-                                <a class="dropdown-item" href="login.php">Log Out</a>
-                            </div>
+                            <h4 class="user-name dropdown-toggle" data-toggle="dropdown"><?php echo $display_name; ?></h4>
                         </div>
                     </div>
                 </div>

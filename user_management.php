@@ -87,12 +87,7 @@ if (isset($_POST['delete_user'])) {
                         <ul class="notification-area pull-right">
                             <li id="full-view"><i class="ti-fullscreen"></i></li>
                             <li id="full-view-exit"><i class="ti-zoom-out"></i></li>
-                            <li class="dropdown">
-                                <i class="ti-bell dropdown-toggle" data-toggle="dropdown"><span>2</span></i>
-                            </li>
-                            <li class="dropdown">
-                                <i class="fa fa-envelope-o dropdown-toggle" data-toggle="dropdown"><span>3</span></i>
-                            </li>
+                            <li class="dropdown"></li>
                             <li class="settings-btn">
                                 <i class="ti-settings"></i>
                             </li>
@@ -117,12 +112,7 @@ if (isset($_POST['delete_user'])) {
                     <div class="col-sm-6 clearfix">
                         <div class="user-profile pull-right">
                             <img class="avatar user-thumb" src="assets/images/author/avatar.png" alt="avatar">
-                            <h4 class="user-name dropdown-toggle" data-toggle="dropdown"><?php echo $admin_name; ?> <i class="fa fa-angle-down"></i></h4>
-                            <div class="dropdown-menu">
-                                <a class="dropdown-item" href="#">Message</a>
-                                <a class="dropdown-item" href="#">Settings</a>
-                                <a class="dropdown-item" href="login.php">Log Out</a>
-                            </div>
+                            <h4 class="user-name dropdown-toggle"><?php echo $admin_name; ?></h4>
                         </div>
                     </div>
                 </div>
