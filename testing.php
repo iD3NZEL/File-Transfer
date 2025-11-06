@@ -99,8 +99,9 @@ $greeting_message = $greetings[array_rand($greetings)];
                                 <i class="ti-bell dropdown-toggle" data-toggle="dropdown"><span>2</span></i>
                             </li>
                             <li class="dropdown">
-                                <i class="fa fa-envelope-o dropdown-toggle" data-toggle="dropdown"><span>3</span></i>
-                            </li>
+    <i class="fa fa-envelope-o dropdown-toggle" data-toggle="dropdown"><span>3</span></i>
+</li>
+</li>
                             <li class="settings-btn">
                                 <i class="ti-settings"></i>
                             </li>
