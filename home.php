@@ -29,11 +29,11 @@ $is_admin = ($user_id === 1);
 // -------------------- RANDOM GREETINGS --------------------
 $greetings = [
     "Welcome! Let's get started.",
-    "Hello, $username! What's on your agenda today?",
+    "Hello, What's on your agenda today?",
     "Greetings! Ready to take on the day?",
     "Hi there! Let's make something awesome.",
     "Welcome back! Let's see what we can do today.",
-    "Hey $username! What's there to do today?"
+    "Hey! What's there to do today?"
 ];
 
 // Pick a random greeting
@@ -84,20 +84,22 @@ $greeting_message = $greetings[array_rand($greetings)];
                             <span></span>
                             <span></span>
                         </div>
-                        <div class="search-box pull-left">
-                            <form action="#">
-                                <input type="text" name="search" placeholder="Search..." required>
-                                <i class="ti-search"></i>
-                            </form>
-                        </div>
                     </div>
                     <div class="col-md-6 col-sm-4 clearfix">
                         <ul class="notification-area pull-right">
                             <li id="full-view"><i class="ti-fullscreen"></i></li>
                             <li id="full-view-exit"><i class="ti-zoom-out"></i></li>
-                            <li class="dropdown"></li>
-                            <li class="settings-btn">
-                                <i class="ti-settings"></i>
+                            <script>
+                                // Reset full-screen state on page load
+                                document.addEventListener('DOMContentLoaded', function() {
+                                    if (document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen) {
+                                        document.exitFullscreen?.() || 
+                                        document.webkitExitFullscreen?.() || 
+                                        document.mozCancelFullScreen?.() || 
+                                        document.msExitFullscreen?.();
+                                    }
+                                });
+                            </script>
                             </li>
                         </ul>
                     </div>

@@ -12,39 +12,57 @@ $username = $_SESSION['username'];
 // -------------------- IMAGE UPLOAD FUNCTION --------------------
 function uploadImage($file, $username) {
     global $conn;
-    $uploadDir = __DIR__ . "/assets/images/";
+    $uploadDir = __DIR__ . "/assets/uploads/";
     if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
 
     if (isset($file) && $file['error'] === UPLOAD_ERR_OK) {
         $tmpName = $file['tmp_name'];
         $originalName = basename($file['name']);
-        $originalName = preg_replace("/[^A-Za-z0-9_\-\.]/", "_", $originalName);
-
-        if ($file['size'] > 2 * 1024 * 1024) {
-            echo "<script>alert('File too large. Max size is 2MB.');</script>";
-            return "";
-        }
+        $safeOriginalName = preg_replace("/[^A-Za-z0-9_\-\.]/", "_", $originalName);
+        
+        // Generate unique filename for storage to avoid conflicts
+        $uniquePart = bin2hex(random_bytes(4));
+        $uniqueDbName = $username . "_" . time() . "_" . $uniquePart . "_" . $safeOriginalName;
 
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
         $mime = finfo_file($finfo, $tmpName);
         finfo_close($finfo);
-        $allowed = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+        
+        // Extended allowed file types
+        $allowed = [
+            'image/jpeg', 'image/png', 'image/gif', 'image/webp',
+            'application/pdf', 'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'application/vnd.ms-excel',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'text/plain', 'application/zip', 'application/x-rar-compressed',
+            'application/x-7z-compressed'
+        ];
+        
         if (!in_array($mime, $allowed)) {
-            echo "<script>alert('Invalid file type. Please upload an image.');</script>";
+            echo "<script>alert('Invalid file type. Allowed types: images, PDF, DOC, DOCX, XLS, XLSX, TXT, ZIP, RAR, 7Z');</script>";
             return "";
         }
 
-        $uniquePart = bin2hex(random_bytes(4));
-        $uniqueName = $username . "_" . time() . "_" . $uniquePart . "_" . $originalName;
-        $destination = $uploadDir . $uniqueName;
-
-        if (move_uploaded_file($tmpName, $destination)) {
-            $stmt = $conn->prepare("INSERT INTO uploads (filename, username, upload_date) VALUES (?, ?, NOW())");
-            $stmt->bind_param("ss", $uniqueName, $username);
+        $uploadPath = $uploadDir . $safeOriginalName;
+        $counter = 1;
+        
+        // If file exists, append number until we find a unique name
+        while (file_exists($uploadPath)) {
+            $pathInfo = pathinfo($safeOriginalName);
+            $newName = $pathInfo['filename'] . "_" . $counter . "." . $pathInfo['extension'];
+            $uploadPath = $uploadDir . $newName;
+            $counter++;
+        }
+        
+        if (move_uploaded_file($tmpName, $uploadPath)) {
+            $actualFilename = basename($uploadPath);
+            $stmt = $conn->prepare("INSERT INTO uploads (filename, system_filename, username, upload_date) VALUES (?, ?, ?, NOW())");
+            $stmt->bind_param("sss", $actualFilename, $uniqueDbName, $username);
             $stmt->execute();
             $stmt->close();
             echo "<script>alert('File uploaded successfully!');</script>";
-            return $uniqueName;
+            return $actualFilename;
         } else {
             echo "<script>alert('Error moving uploaded file.');</script>";
         }
@@ -62,23 +80,59 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_FILES['task_image'])) {
 // -------------------- HANDLE FILE DELETE --------------------
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['delete_file'])) {
     $fileId = intval($_POST['delete_file_id']);
-
+    
+    // First, get the system filename from database
     $stmt = $conn->prepare("SELECT filename FROM uploads WHERE id = ?");
     $stmt->bind_param("i", $fileId);
     $stmt->execute();
     $stmt->bind_result($filename);
+    
     if ($stmt->fetch()) {
-        $filePath = __DIR__ . "/assets/images/" . $filename;
-        if (file_exists($filePath)) unlink($filePath);
+        $stmt->close();
+        
+        // Define all possible locations where the file might be
+        $locations = [
+            __DIR__ . "/assets/uploads/" . $filename,
+            __DIR__ . "/assets/images/" . $filename
+        ];
+        
+        $fileFound = false;
+        $fileDeleted = false;
+        
+        // Try to find and delete the file from all possible locations
+        foreach ($locations as $filePath) {
+            if (file_exists($filePath)) {
+                $fileFound = true;
+                if (@unlink($filePath)) {
+                    $fileDeleted = true;
+                    break;
+                }
+            }
+        }
+        
+        if ($fileFound && !$fileDeleted) {
+            echo "<script>alert('Error: File found but could not be deleted. Please check file permissions.'); window.location.href='file_upload.php';</script>";
+            exit;
+        }
+        
+        // Delete the database record regardless of file existence
+        $stmt = $conn->prepare("DELETE FROM uploads WHERE id = ?");
+        $stmt->bind_param("i", $fileId);
+        $success = $stmt->execute();
+        $stmt->close();
+        
+        if ($success) {
+            if ($fileFound && $fileDeleted) {
+                echo "<script>alert('File successfully deleted from both storage and database.'); window.location.href='file_upload.php';</script>";
+            } else if (!$fileFound) {
+                echo "<script>alert('File not found in storage but database record was deleted.'); window.location.href='file_upload.php';</script>";
+            }
+        } else {
+            echo "<script>alert('Error: Could not delete database record.'); window.location.href='file_upload.php';</script>";
+        }
+    } else {
+        echo "<script>alert('Error: File record not found in database.'); window.location.href='file_upload.php';</script>";
     }
-    $stmt->close();
-
-    $stmt = $conn->prepare("DELETE FROM uploads WHERE id = ?");
-    $stmt->bind_param("i", $fileId);
-    $stmt->execute();
-    $stmt->close();
-
-    echo "<script>alert('File deleted successfully.'); window.location.href='file_upload.php';</script>";
     exit;
 }
 // -------------------- HANDLE FILE EDIT (rename) --------------------
@@ -88,41 +142,61 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['update_file_name'])) 
     if ($newName === "") {
         echo "<script>alert('Filename cannot be empty.');</script>";
     } else {
-        $stmt = $conn->prepare("SELECT filename FROM uploads WHERE id = ?");
+        $stmt = $conn->prepare("SELECT filename, system_filename FROM uploads WHERE id = ?");
         $stmt->bind_param("i", $fileId);
         $stmt->execute();
-        $stmt->bind_result($oldFilename);
+        $stmt->bind_result($oldDisplayName, $oldSystemName);
         if ($stmt->fetch()) {
             $stmt->close();
             
-            $uploadDir = __DIR__ . "/assets/images/";
-            $oldPath = $uploadDir . $oldFilename;
+            $uploadDir = __DIR__ . "/assets/uploads/";
+            $oldPath = $uploadDir . $oldDisplayName;  // Use display name since files are stored with it
 
-            $parts = explode('_', $oldFilename, 4);
-            $prefix = (count($parts) === 4) ? implode('_', array_slice($parts, 0, 3)) . "_" : "";
-
-            $newName = preg_replace("/[^A-Za-z0-9_\-\.]/", "_", $newName);
-            $extension = pathinfo($oldFilename, PATHINFO_EXTENSION);
-            if (pathinfo($newName, PATHINFO_EXTENSION) !== $extension) {
-                $newName .= "." . $extension;
+            if (!file_exists($oldPath)) {
+                // Try with system filename as fallback
+                $oldPath = $uploadDir . $oldSystemName;
+                if (!file_exists($oldPath)) {
+                    echo "<script>alert('Original file not found on server.');</script>";
+                    exit;
+                }
             }
 
-            $newFilename = $prefix . $newName;
-            $newPath = $uploadDir . $newFilename;
+            // Keep the file extension from the original display name
+            $extension = pathinfo($oldDisplayName, PATHINFO_EXTENSION);
+            
+            // Clean the new filename and ensure it has the correct extension
+            $newName = trim(preg_replace("/[^A-Za-z0-9_\-\.]/", "_", $newName));
+            $newName = pathinfo($newName, PATHINFO_FILENAME); // Remove any existing extension
+            $newName = $newName . '.' . $extension; // Add the correct extension
 
-            if (file_exists($oldPath)) {
-                rename($oldPath, $newPath);
+            // Generate a new system filename while keeping the username and timestamp
+            $timestamp = time();
+            $uniquePart = bin2hex(random_bytes(4));
+            $newSystemName = $username . "_" . $timestamp . "_" . $uniquePart . "_" . $newName;
+            $newPath = $uploadDir . $newName;
+
+            // Create a backup copy first
+            if (copy($oldPath, $oldPath . '.bak')) {
+                if (@rename($oldPath, $newPath)) {
+                    unlink($oldPath . '.bak'); // Remove backup after successful rename
+                    
+                    $update = $conn->prepare("UPDATE uploads SET filename = ?, system_filename = ? WHERE id = ?");
+                    $update->bind_param("ssi", $newName, $newSystemName, $fileId);
+                    $update->execute();
+                    $update->close();
+                    echo "<script>alert('File renamed successfully!'); window.location.href='file_upload.php';</script>";
+                } else {
+                    // Restore from backup if rename failed
+                    rename($oldPath . '.bak', $oldPath);
+                    echo "<script>alert('Error renaming file. Please try again.');</script>";
+                }
+            } else {
+                echo "<script>alert('Error creating backup before rename. Operation cancelled.');</script>";
             }
-
-            $update = $conn->prepare("UPDATE uploads SET filename = ? WHERE id = ?");
-            $update->bind_param("si", $newFilename, $fileId);
-            $update->execute();
-            $update->close();
-
-            echo "<script>alert('File renamed successfully!'); window.location.href='test.php';</script>";
             exit;
         } else {
-            echo "<script>alert('File not found in database.');</script>";
+            echo "<script>alert('File record not found in database.');</script>";
+            exit;
         }
     }
 }
@@ -144,35 +218,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['update_file_name'])) 
 
     <!-- main content area start -->
     <div class="main-content">
-            <!-- header area start -->
-            <div class="header-area">
-                <div class="row align-items-center">
-                    <div class="col-md-6 col-sm-8 clearfix">
-                        <div class="nav-btn pull-left">
-                            <span></span>
-                            <span></span>
-                            <span></span>
-                        </div>
-                        <div class="search-box pull-left">
-                            <form action="#">
-                                <input type="text" name="search" placeholder="Search..." required>
-                                <i class="ti-search"></i>
-                            </form>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-sm-4 clearfix">
-                        <ul class="notification-area pull-right">
-                            <li id="full-view"><i class="ti-fullscreen"></i></li>
-                            <li id="full-view-exit"><i class="ti-zoom-out"></i></li>
-                            <li class="dropdown"></li>
-                            <li class="settings-btn">
-                                <i class="ti-settings"></i>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            <!-- header area end -->
+            <?php include('includes/header_area.php'); ?>
 <!-- page title area start -->
             <div class="page-title-area">
                 <div class="row align-items-center">
@@ -237,14 +283,83 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['update_file_name'])) 
                 <div class="col-12">
                     <div class="card mt-5">
                         <div class="card-body">
-                            <h4 class="header-title mb-3">Upload your image</h4>
-                            <form method="post" enctype="multipart/form-data">
-                                <div class="form-group">
-                                    <input type="file" name="task_image" required>
+                            <h4 class="header-title mb-3">Upload Files</h4>
+                            <p class="text-muted mb-3">Supported formats: Images, PDF, DOC, DOCX, XLS, XLSX, TXT, ZIP, RAR, 7Z</p>
+
+                            <form method="post" enctype="multipart/form-data" class="upload-form">
+                                <div class="file-input-wrap">
+                                    <input type="file" name="task_image" id="task_image" required>
+                                    <label for="task_image" class="file-label">Select File</label>
+                                    <div class="file-name" id="fileName">No file chosen</div>
                                 </div>
-                                <button type="submit" class="btn btn-primary">Upload</button>
+
+                                <div class="file-preview" id="preview" aria-hidden="true">
+                                    <img id="previewImg" src="" alt="" style="display:none;">
+                                </div>
+
+                                <button type="submit" class="btn-upload">Upload</button>
                             </form>
 
+                            <script>
+                            (function(){
+                                var input = document.getElementById('task_image');
+                                var fileName = document.getElementById('fileName');
+                                var previewImg = document.getElementById('previewImg');
+
+                                input.addEventListener('change', function(){
+                                    var f = input.files && input.files[0];
+                                    if (!f) {
+                                        fileName.textContent = 'No file chosen';
+                                        previewImg.src = '';
+                                        previewImg.style.display = 'none';
+                                        return;
+                                    }
+
+                                    fileName.textContent = f.name;
+
+                                    if (f.type && f.type.indexOf('image') === 0) {
+                                        var url = URL.createObjectURL(f);
+                                        previewImg.src = url;
+                                        previewImg.style.display = '';
+                                        // revoke object URL after image loads to free memory
+                                        previewImg.onload = function(){ URL.revokeObjectURL(url); };
+                                    } else {
+                                        previewImg.src = '';
+                                        previewImg.style.display = 'none';
+                                    }
+                                });
+                            })();
+                            </script>
+                            <div class="search-box pull-left">
+                            <form action="#">
+                                <input type="text" id="searchInput" class="form-control d-inline-block" style="width: 250px;" placeholder="Search filename or uploader..." onkeyup="searchTable()" />
+
+<script>
+function searchTable() {
+    var input = document.getElementById("searchInput");
+    var filter = input.value.toLowerCase();
+    var table = document.querySelector(".table-bordered");
+    var tr = table.getElementsByTagName("tr");
+
+    for (var i = 1; i < tr.length; i++) {
+        var filename = tr[i].getElementsByTagName("td")[0];
+        var uploader = tr[i].getElementsByTagName("td")[1];
+        if (filename && uploader) {
+            var filenameText = filename.textContent || filename.innerText;
+            var uploaderText = uploader.textContent || uploader.innerText;
+            if (filenameText.toLowerCase().indexOf(filter) > -1 || 
+                uploaderText.toLowerCase().indexOf(filter) > -1) {
+                tr[i].style.display = "";
+            } else {
+                tr[i].style.display = "none";
+            }
+        }
+    }
+}
+</script>
+                                <i class="ti-search"></i>
+                            </form>
+                        </div>
                             <!-- uploaded files table -->
                             <h4 class="mt-4">Uploaded Files</h4>
                             <div class="table-responsive">
@@ -264,14 +379,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['update_file_name'])) 
                                         while ($row = $result->fetch_assoc()):
                                         ?>
                                         <tr>
-                                            <?php
-                                            $displayFilename = $row['filename'];
-                                            $parts = explode('_', $displayFilename, 4);
-                                            if (count($parts) === 4) {
-                                                $displayFilename = $parts[3];
-                                            }
-                                            ?>
-                                            <td><?php echo htmlspecialchars($displayFilename); ?></td>
+                                            <td><?php echo htmlspecialchars($row['filename']); ?></td>
                                             <td><?php echo htmlspecialchars($row['username']); ?></td>
                                             <?php
                                             if (isset($conn) && $conn instanceof mysqli) {
@@ -289,14 +397,46 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['update_file_name'])) 
                                             <td><?php echo htmlspecialchars($office); ?></td>
                                             <td><?php echo htmlspecialchars($row['upload_date']); ?></td>
                                             <td>
+                                                <?php
+                                                $filePath = 'assets/uploads/' . htmlspecialchars($row['filename']);
+                                                $fileExt = strtolower(pathinfo($row['filename'], PATHINFO_EXTENSION));
+                                                // File types that can be viewed in browser
+                                                $viewableTypes = [
+                                                    'image' => ['jpg', 'jpeg', 'png', 'gif', 'webp'],
+                                                    'pdf' => ['pdf'],
+                                                    'text' => ['txt', 'csv'],
+                                                    'code' => ['js', 'css', 'html', 'xml', 'json']
+                                                ];
+                                                
+                                                $isViewable = false;
+                                                foreach ($viewableTypes as $types) {
+                                                    if (in_array($fileExt, $types)) {
+                                                        $isViewable = true;
+                                                        break;
+                                                    }
+                                                }
+                                                ?>
+                                                <a href="<?php echo $filePath; ?>" 
+                                                   class="btn btn-primary btn-sm" 
+                                                   target="_blank"
+                                                   <?php if (!$isViewable) echo 'download'; ?>>
+                                                    Open
+                                                </a>
+
                                                 <button type="button"
-                                                class="editBtn"
-                                                 data-id="<?php echo $row['id']; ?>"
-                                                 data-name="<?php echo htmlspecialchars($displayFilename); ?>">Edit</button>
+                                                class="btn btn-info btn-sm editBtn"
+                                                data-id="<?php echo $row['id']; ?>"
+                                                data-name="<?php echo htmlspecialchars($row['filename']); ?>">
+                                                    Edit
+                                                </button>
 
                                                 <form method="post" style="display:inline;">
                                                     <input type="hidden" name="delete_file_id" value="<?php echo $row['id']; ?>">
-                                                    <button type="submit" name="delete_file" class="btn-dlt" onclick="return confirm('Are you sure you want to delete this file?');">Delete</button>  
+                                                    <button type="submit" name="delete_file" 
+                                                            class="btn btn-danger btn-sm" 
+                                                            onclick="return confirm('Are you sure you want to delete this file?');">
+                                                        Delete
+                                                    </button>  
                                                 </form>
                                             </td>
                                             
@@ -317,24 +457,84 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['update_file_name'])) 
     </div>
 </div>
 
-<!-- scripts -->
-<script src="assets/js/vendor/jquery-2.2.4.min.js"></script>
-<script src="assets/js/popper.min.js"></script>
-<script src="assets/js/bootstrap.min.js"></script>
-<script src="assets/js/owl.carousel.min.js"></script>
-<script src="assets/js/metisMenu.min.js"></script>
-<script src="assets/js/jquery.slimscroll.min.js"></script>
-<script src="assets/js/jquery.slicknav.min.js"></script>
-<script src="assets/js/plugins.js"></script>
-<script src="assets/js/scripts.js"></script>
+<?php include('includes/script_links.php'); ?>
 <script>
 $(document).ready(function(){
-    $('.editBtn').click(function(){
+    // Use event delegation for dynamically added elements
+    $(document).on('click', '.editBtn', function(){
         var fileId = $(this).data('id');
         var fileName = $(this).data('name');
         $('#file_id').val(fileId);
         $('#new_file_name').val(fileName);
-        $('#editModal').modal('show');
+        
+        // Make sure Bootstrap modal is available
+        if(typeof $('#editModal').modal === 'function') {
+            $('#editModal').modal('show');
+        } else {
+            console.error('Bootstrap modal not initialized');
+        }
+    });
+    
+    // Initialize Bootstrap modal
+    if(typeof $.fn.modal === 'undefined') {
+        console.error('Bootstrap modal plugin not loaded');
+    }
+
+    // Handle fullscreen state
+    var isFullScreen = false;
+    
+    function enterFullScreen() {
+        var elem = document.documentElement;
+        if (elem.requestFullscreen) {
+            elem.requestFullscreen();
+        } else if (elem.webkitRequestFullscreen) {
+            elem.webkitRequestFullscreen();
+        } else if (elem.msRequestFullscreen) {
+            elem.msRequestFullscreen();
+        }
+        isFullScreen = true;
+        $('#full-view').hide();
+        $('#full-view-exit').show();
+    }
+
+    function exitFullScreen() {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+        } else if (document.msExitFullscreen) {
+            document.msExitFullscreen();
+        }
+        isFullScreen = false;
+        $('#full-view').show();
+        $('#full-view-exit').hide();
+    }
+
+    $('#full-view').click(function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        enterFullScreen();
+    });
+
+    $('#full-view-exit').click(function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        exitFullScreen();
+    });
+
+    $('#sidebarToggle').click(function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        $('body').toggleClass('sidebar-collapsed');
+    });
+
+    // Listen for fullscreen change events
+    document.addEventListener('fullscreenchange', function() {
+        if (!document.fullscreenElement) {
+            isFullScreen = false;
+            $('#full-view').show();
+            $('#full-view-exit').hide();
+        }
     });
 });
 </script>
