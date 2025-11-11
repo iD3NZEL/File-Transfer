@@ -1499,6 +1499,148 @@ table.dbkit-table tr td {
 
 /*-------------------- END Letest Post ------------------- */
 
+/* Search input styles from Uiverse */
+/* From Uiverse.io by satyamchaudharydev */
+/* From uiverse.io by @satyamchaudharydev */
+/* removing default style of button */
+
+.form button {
+    border: none;
+    background: none;
+    color: #8b8ba7;
+}
+/* styling of whole input container */
+.form {
+    --timing: 0.3s;
+    --width-of-input: 200px;
+    --height-of-input: 40px;
+    --border-height: 2px;
+    --input-bg: #fff;
+    --border-color: #2f2ee9;
+    --border-radius: 30px;
+    --after-border-radius: 1px;
+    position: relative;
+    width: var(--width-of-input);
+    height: var(--height-of-input);
+    display: flex;
+    align-items: center;
+    padding-inline: 0.8em;
+    border-radius: var(--border-radius);
+    transition: border-radius 0.5s ease;
+    background: var(--input-bg,#fff);
+}
+/* styling of Input */
+.input {
+    font-size: 0.9rem;
+    background-color: transparent;
+    width: 100%;
+    height: 100%;
+    padding-inline: 0.5em;
+    padding-block: 0.7em;
+    border: none;
+}
+/* styling of animated border */
+.form:before {
+    content: "";
+    position: absolute;
+    background: var(--border-color);
+    transform: scaleX(0);
+    transform-origin: center;
+    width: 100%;
+    height: var(--border-height);
+    left: 0;
+    bottom: 0;
+    border-radius: 1px;
+    transition: transform var(--timing) ease;
+}
+/* Hover on Input */
+.form:focus-within {
+    border-radius: var(--after-border-radius);
+}
+
+input:focus {
+    outline: none;
+}
+/* here is code of animated border */
+.form:focus-within:before {
+    transform: scale(1);
+}
+/* styling of close button */
+/* == you can click the close button to remove text == */
+.reset {
+    border: none;
+    background: none;
+    opacity: 0;
+    visibility: hidden;
+}
+/* close button shown when typing */
+input:not(:placeholder-shown) ~ .reset {
+    opacity: 1;
+    visibility: visible;
+}
+/* sizing svg icons */
+.form svg {
+    width: 17px;
+    margin-top: 3px;
+}
+
+/* Folder tile styles */
+.folder-list { gap: 16px; }
+/* Drive-like preview card */
+.folder-tile {
+    width: 220px;
+    height: 220px;
+    background: #ffffff; /* white background */
+    border-radius: 12px;
+    box-shadow: 0 6px 23px rgba(18,24,40,0.14);
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    position: relative;
+    transition: box-shadow .14s ease, transform .08s ease;
+    font-family: 'Inter', 'Roboto', 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.folder-tile:hover { box-shadow: 0 10px 30px rgba(18,24,40,0.16); transform: translateY(-2px); }
+
+/* header holds icon and three-dot menu */
+.folder-tile .tile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.folder-icon { flex: 0 0 auto; }
+.three-dot {
+    background: transparent;
+    border: none;
+    font-size: 18px;
+    color: #6b6b6b;
+    line-height: 1;
+    cursor: pointer;
+}
+.three-dot:focus { outline: none; }
+
+/* preview area (center) */
+.folder-preview {
+    flex: 1 1 auto;
+    margin-top: 10px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    background: #f6f7f9; /* light preview bg */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.folder-preview img { max-width: 100%; max-height: 100%; object-fit: cover; }
+
+.folder-name { font-weight: 700; font-size: 14px; color: #1f2937; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.folder-name .folder-link { color: inherit; text-decoration: none; }
+
+@media (max-width: 575.98px) {
+    .folder-tile { width: 100% !important; height: auto; }
+}
+
+
 
 /*-------------------- 3. Dashboard Two ------------------- */
 
