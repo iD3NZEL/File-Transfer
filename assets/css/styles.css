@@ -67,14 +67,15 @@ html {
 }
 
 /* Responsive container and helpers */
-.container {
-    width: 100%;
-    max-width: var(--container-max);
-    margin-left: auto;
-    margin-right: auto;
-    padding-left: 1rem;
-    padding-right: 1rem;
-}
+ body{
+    background-image: url('../images/bg/WBG.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    height: 100vh;
+    margin: 0;
+ }
+
 img, svg, video {
     max-width: 100%;
     height: auto;
@@ -255,6 +256,7 @@ input[type="file"] {
 .main-content {
     width: 100%;
     background: #F3F8FB;
+    height: 100%;
 }
 
 .main-content-inner {
@@ -2596,9 +2598,8 @@ table.dbkit-table tr td {
     /*-------------------- 23. Login ------------------- */
 
     .login-area {
-        background: #F3F8FB;
-        background-size: cover;
-        background-position: center;
+        background-size: auto;
+        background-position: center center;
         background-repeat: no-repeat;
         background-attachment: fixed;
     }
@@ -2622,7 +2623,7 @@ table.dbkit-table tr td {
         width: 450px;
         max-width: 100%;
         background: #fff;
-        border-radius: 3px;
+        border-radius: 10px;
         
     }
 
@@ -2631,7 +2632,6 @@ table.dbkit-table tr td {
         width: 600px;
         max-width: 100%;
         background: #fff;
-        border-radius: 3px;
         
     }
 
@@ -2643,8 +2643,7 @@ table.dbkit-table tr td {
 
     .login-form-head1 {
         text-align: center;
-        background: rgb(8,146,208);
-        background: linear-gradient(159deg, rgba(8,146,208,1) 0%, rgba(75,0,130,1) 100%);
+        background: #062676;
         padding: 50px;
     }
 
@@ -2690,6 +2689,7 @@ table.dbkit-table tr td {
 
     .login-form-body {
         padding: 40px 60px;
+        opacity: 0.5px;
     }
 
     .form-gp{
@@ -2853,8 +2853,7 @@ table.dbkit-table tr td {
     }
 
     .submit-btn-area button:hover {
-        background: rgb(8,146,208);
-        background: linear-gradient(159deg, rgba(8,146,208,1) 0%, rgba(75,0,130,1) 100%);
+        background: #2c71da;
         color: #ffffff;
     }
 
