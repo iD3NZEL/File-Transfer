@@ -1600,7 +1600,7 @@ input:not(:placeholder-shown) ~ .reset {
     transition: box-shadow .14s ease, transform .08s ease;
     font-family: 'Inter', 'Roboto', 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
-.folder-tile:hover { box-shadow: 0 10px 30px rgba(18,24,40,0.16); transform: translateY(-2px); }
+.folder-tile:hover { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.19); transform: translateY(-8px); }
 
 /* header holds icon and three-dot menu */
 .folder-tile .tile-header {

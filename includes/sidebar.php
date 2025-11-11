@@ -16,7 +16,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                         <a href="home.php"><i class="ti-home"></i><span>Home</span></a>
                     </li>
                     <li class="<?php echo $current_page == 'file_upload.php' ? 'active' : ''; ?>">
-                        <a href="file_upload.php"><i class="ti-upload"></i><span>Upload File</span></a>
+                        <a href="file_upload.php"><i class="ti-file"></i><span>Files</span></a>
                     </li>
                     <?php if (isset($_SESSION['id']) && $_SESSION['id'] == 1): ?>
                     <li class="<?php echo in_array($current_page, ['user_management.php', 'register.php']) ? 'active' : ''; ?>">

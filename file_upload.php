@@ -505,9 +505,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     <div class="folder-tile mr-3 mb-3" data-folder="<?php echo htmlspecialchars($d, ENT_QUOTES); ?>" role="link" tabindex="0">
                                         <div class="tile-header">
                                             <div class="folder-icon" aria-hidden="true">
-                                                <svg width="22" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                                    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" fill="#f1c40f" />
-                                                </svg>
+                                                <svg width="22" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">                                                </svg>
                                             </div>
                                             <div class="dropdown">
                                                 <button class="three-dot" type="button" id="menu-<?php echo md5($d); ?>" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">⋮</button>
