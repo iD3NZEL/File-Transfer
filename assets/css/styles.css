@@ -867,6 +867,49 @@ input[type="file"] {
     border-radius: var(--border-radius);
     transition: border-radius 0.5s ease;
     background: var(--input-bg,#fff);
+    }
+
+    /* Make tables fixed-layout and truncate overflowing cell content */
+    .table.table,
+    table.table.table-bordered {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    /* responsive wrapper: allow horizontal scroll on small screens */
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* truncate long filenames / long content in cells */
+    .table.table td,
+    .table.table th,
+    .table.table.table-bordered td,
+    .table.table.table-bordered th {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 220px; /* adjust per your design or use col-specific classes */
+    }
+
+    /* if you want a column to grow, add .col-grow to its th/td */
+    .table.table th.col-grow,
+    .table.table td.col-grow {
+        max-width: none;
+        white-space: normal;
+    }
+
+    /* smaller max widths on very small screens */
+    @media (max-width: 575.98px) {
+        .table.table td,
+        .table.table th,
+        .table.table.table-bordered td,
+        .table.table.table-bordered th {
+            max-width: 140px;
+            font-size: 13px;
+        }
+    }
 }
 .input {
     font-size: 0.9rem;

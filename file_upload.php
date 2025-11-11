@@ -268,6 +268,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_file_name'])) 
                             }
                             ?>
                             <h4 class="user-name dropdown-toggle" data-toggle="dropdown"><?php echo $display_name; ?></h4>
+                            <?php
+                            $display_office = '';
+                            if (isset($conn) && $conn instanceof mysqli) {
+                                if ($stmt = $conn->prepare("SELECT office FROM users WHERE username = ? LIMIT 1")) {
+                                    $stmt->bind_param("s", $username);
+                                    $stmt->execute();
+                                    $stmt->bind_result($db_office);
+                                    if ($stmt->fetch() && $db_office) {
+                                        $display_office = htmlspecialchars($db_office);
+                                    }
+                                    $stmt->close();
+                                }
+                            }
+                            ?>
+                            <p class="user-name dropdown-toggle">(<?php echo $display_office; ?>)</p>
                         </div>
                     </div>
                 </div>
