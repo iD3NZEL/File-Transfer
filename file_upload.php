@@ -13,10 +13,29 @@ $user_id = $_SESSION['id'] ?? null;
 
 // Constants / configuration
 define('UPLOAD_DIR', __DIR__ . '/assets/uploads/');
-define('MAX_FILE_SIZE', 2 * 1024 * 1024); // 2MB
 $ALLOWED_MIMES = [
-    'image/jpeg', 'image/png', 'image/gif', 'image/webp',
-    'application/pdf', 'text/plain'
+    // Images
+    'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp', 'image/svg+xml',
+    // Documents
+    'application/pdf', 'text/plain', 'text/csv',
+    // Microsoft Office (newer formats)
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // docx
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', // xlsx
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation', // pptx
+    // Microsoft Office (legacy formats)
+    'application/msword', // doc
+    'application/vnd.ms-excel', // xls
+    'application/vnd.ms-powerpoint', // ppt
+    // OpenDocument formats
+    'application/vnd.oasis.opendocument.text', // odt
+    'application/vnd.oasis.opendocument.spreadsheet', // ods
+    'application/vnd.oasis.opendocument.presentation', // odp
+    // Archives
+    'application/zip', 'application/x-rar-compressed', 'application/x-7z-compressed',
+    // Videos
+    'video/mp4', 'video/mpeg', 'video/quicktime', 'video/x-msvideo', 'video/webm',
+    // Audio
+    'audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/flac'
 ];
 
 // CSRF token
@@ -144,10 +163,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['folder_action'])) {
 function uploadImage(array $file, string $username, $conn, array $allowed_mimes, string $folder = ''): array {
     if (!isset($file) || $file['error'] !== UPLOAD_ERR_OK) {
         return ['ok' => false, 'message' => 'No file uploaded or upload error.'];
-    }
-
-    if ($file['size'] > MAX_FILE_SIZE) {
-        return ['ok' => false, 'message' => 'File too large. Max is ' . (MAX_FILE_SIZE / 1024 / 1024) . 'MB.'];
     }
 
     $tmpName = $file['tmp_name'];
@@ -577,7 +592,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             <?php else: ?>
                             <h4 class="header-title mb-3">Upload Files in "<?php echo htmlspecialchars($current_folder); ?>"</h4>
-                            <p class="text-muted mb-3">Supported formats: Images, PDF, TXT</p>
 
                             <form method="post" enctype="multipart/form-data" class="upload-form">
                                 <input type="hidden" name="upload_folder" value="<?php echo htmlspecialchars($current_folder); ?>">
@@ -641,21 +655,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             function searchTable() {
                                 var input = document.getElementById("searchInput");
                                 var filter = (input && input.value || '').toLowerCase();
+                                
+                                // Search in table (list view)
                                 var table = document.querySelector(".table-bordered");
-                                if (!table) return;
-                                var tr = table.getElementsByTagName("tr");
-
-                                for (var i = 1; i < tr.length; i++) {
-                                    var tds = tr[i].getElementsByTagName("td");
-                                    if (tds.length < 2) continue;
-                                    var filenameText = (tds[0].textContent || tds[0].innerText || '').toLowerCase();
-                                    var uploaderText = (tds[1].textContent || tds[1].innerText || '').toLowerCase();
-                                    if (filenameText.indexOf(filter) > -1 || uploaderText.indexOf(filter) > -1) {
-                                        tr[i].style.display = "";
-                                    } else {
-                                        tr[i].style.display = "none";
+                                if (table) {
+                                    var tr = table.getElementsByTagName("tr");
+                                    for (var i = 1; i < tr.length; i++) {
+                                        var tds = tr[i].getElementsByTagName("td");
+                                        if (tds.length < 2) continue;
+                                        var filenameText = (tds[0].textContent || tds[0].innerText || '').toLowerCase();
+                                        var uploaderText = (tds[1].textContent || tds[1].innerText || '').toLowerCase();
+                                        if (filenameText.indexOf(filter) > -1 || uploaderText.indexOf(filter) > -1) {
+                                            tr[i].style.display = "";
+                                        } else {
+                                            tr[i].style.display = "none";
+                                        }
                                     }
                                 }
+                                
+                                // Search in grid (card view)
+                                var gridCards = document.querySelectorAll('.files-grid .file-card');
+                                gridCards.forEach(function(card) {
+                                    var fileName = (card.querySelector('.file-name')?.textContent || '').toLowerCase();
+                                    var uploader = (card.querySelector('.text-muted')?.textContent || '').toLowerCase();
+                                    if (fileName.indexOf(filter) > -1 || uploader.indexOf(filter) > -1) {
+                                        card.parentElement.style.display = "";
+                                    } else {
+                                        card.parentElement.style.display = "none";
+                                    }
+                                });
                             }
                             </script>
                             <!-- uploaded files table -->
@@ -666,87 +694,150 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <?php if ($flash_error): ?>
                                 <div class="alert alert-danger"><?php echo htmlspecialchars($flash_error); ?></div>
                             <?php endif; ?>
-                            <div class="table-responsive">
-                                <table class="table table-bordered">
-                                    <thead>
-                                        <tr>
-                                            <th>Filename</th>
-                                            <th>Uploaded By</th>
-                                            <th>Office</th>
-                                            <th>Date</th>
-                                            <th>Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php
-                                        // List files from the selected folder on disk
-                                        $path = folder_path($current_folder);
-                                        $files = array_values(array_filter(scandir($path), function($f) use ($path){ return $f !== '.' && $f !== '..' && is_file($path . $f); }));
-                                        foreach ($files as $file):
-                                            $uploader = '';
-                                            $office = '';
-                                            $upload_date = date('Y-m-d H:i:s', filemtime($path . $file));
-                                            if (isset($conn) && $conn instanceof mysqli) {
-                                                $stmt = $conn->prepare('SELECT username, upload_date FROM uploads WHERE filename = ? OR system_filename = ? LIMIT 1');
-                                                if ($stmt) {
-                                                    $stmt->bind_param('ss', $file, $file);
-                                                    $stmt->execute();
-                                                    $res = $stmt->get_result();
-                                                    if ($r = $res->fetch_assoc()) {
-                                                        $uploader = $r['username'] ?? '';
-                                                        if (!empty($r['upload_date'])) $upload_date = $r['upload_date'];
-                                                    }
-                                                    $stmt->close();
-                                                }
+                            <?php
+                                // Prepare file list from disk
+                                $path = folder_path($current_folder);
+                                $files = array_values(array_filter(scandir($path), function($f) use ($path){ return $f !== '.' && $f !== '..' && is_file($path . $f); }));
+                                $fileRows = [];
+                                $viewableTypes = [
+                                    'image' => ['jpg', 'jpeg', 'png', 'gif', 'webp'],
+                                    'pdf' => ['pdf'],
+                                    'text' => ['txt', 'csv'],
+                                ];
+                                foreach ($files as $file) {
+                                    $uploader = '';
+                                    $upload_date = date('Y-m-d H:i:s', filemtime($path . $file));
+                                    if (isset($conn) && $conn instanceof mysqli) {
+                                        $stmt = $conn->prepare('SELECT username, upload_date FROM uploads WHERE filename = ? OR system_filename = ? LIMIT 1');
+                                        if ($stmt) {
+                                            $stmt->bind_param('ss', $file, $file);
+                                            $stmt->execute();
+                                            $res = $stmt->get_result();
+                                            if ($r = $res->fetch_assoc()) {
+                                                $uploader = $r['username'] ?? '';
+                                                if (!empty($r['upload_date'])) $upload_date = $r['upload_date'];
                                             }
-                                        ?>
-                                        <tr>
-                                            <td><?php echo htmlspecialchars($file); ?></td>
-                                            <td><?php echo htmlspecialchars($uploader ?: $username); ?></td>
-                                            <?php
-                                            if ($uploader && isset($conn) && $conn instanceof mysqli) {
-                                                if ($stmtOffice = $conn->prepare("SELECT office FROM users WHERE username = ? LIMIT 1")) {
-                                                    $stmtOffice->bind_param("s", $uploader);
-                                                    $stmtOffice->execute();
-                                                    $stmtOffice->bind_result($officeDb);
-                                                    if ($stmtOffice->fetch() && !empty($officeDb)) {
-                                                        $office = $officeDb;
-                                                    }
-                                                    $stmtOffice->close();
-                                                }
+                                            $stmt->close();
+                                        }
+                                    }
+                                    $office = '';
+                                    // Try to resolve the uploader's display name and office from users table
+                                    $displayUploader = $uploader;
+                                    if ($uploader && isset($conn) && $conn instanceof mysqli) {
+                                        if ($stmtUser = $conn->prepare("SELECT name, office FROM users WHERE username = ? LIMIT 1")) {
+                                            $stmtUser->bind_param("s", $uploader);
+                                            $stmtUser->execute();
+                                            $stmtUser->bind_result($nameDb, $officeDb);
+                                            if ($stmtUser->fetch()) {
+                                                if (!empty($nameDb)) $displayUploader = $nameDb;
+                                                if (!empty($officeDb)) $office = $officeDb;
                                             }
-                                            ?>
-                                            <td><?php echo htmlspecialchars($office); ?></td>
-                                            <td><?php echo htmlspecialchars($upload_date); ?></td>
-                                            <td>
-                                                <?php
-                                                $filePath = 'assets/uploads/' . rawurlencode($current_folder) . '/' . rawurlencode($file);
-                                                $fileExt = strtolower(pathinfo($file, PATHINFO_EXTENSION));
-                                                $viewableTypes = [
-                                                    'image' => ['jpg', 'jpeg', 'png', 'gif', 'webp'],
-                                                    'pdf' => ['pdf'],
-                                                    'text' => ['txt', 'csv'],
-                                                ];
-                                                $isViewable = false;
-                                                foreach ($viewableTypes as $types) {
-                                                    if (in_array($fileExt, $types)) { $isViewable = true; break; }
-                                                }
-                                                ?>
-                                                <a href="<?php echo $filePath; ?>" class="btn btn-primary btn-sm" target="_blank" <?php if (!$isViewable) echo 'download'; ?>>Open</a>
+                                            $stmtUser->close();
+                                        }
+                                    }
+                                    $fileExt = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+                                    $isViewable = false;
+                                    foreach ($viewableTypes as $types) { if (in_array($fileExt, $types)) { $isViewable = true; break; } }
+                                    $filePath = 'assets/uploads/' . rawurlencode($current_folder) . '/' . rawurlencode($file);
+                                    $fileRows[] = [
+                                        'name'=>$file,
+                                        // prefer resolved display name, fall back to uploader username
+                                        'uploader'=>($displayUploader ?: $uploader ?: $username),
+                                        'office'=>$office,
+                                        'date'=>$upload_date,
+                                        'ext'=>$fileExt,
+                                        'viewable'=>$isViewable,
+                                        'path'=>$filePath
+                                    ];
+                                }
+                            ?>
 
-                                                <button type="button" class="btn btn-info btn-sm editDiskBtn" data-name="<?php echo htmlspecialchars($file, ENT_QUOTES); ?>" data-folder="<?php echo htmlspecialchars($current_folder, ENT_QUOTES); ?>">Edit</button>
+                            <div class="files-controls d-flex align-items-center mb-3">
+                                <div class="btn-group mr-2" role="group" aria-label="View mode">
+                                    <button type="button" id="viewListBtn" class="btn btn-sm btn-outline-secondary">List</button>
+                                    <button type="button" id="viewGridBtn" class="btn btn-sm btn-outline-secondary active">Grid</button>
+                                </div>
+                                <small class="text-muted"><?php echo count($fileRows); ?> file(s)</small>
+                            </div>
 
-                                                <form method="post" style="display:inline;">
-                                                    <input type="hidden" name="csrf_token" value="<?php echo $csrf_token; ?>">
-                                                    <input type="hidden" name="delete_file_name" value="<?php echo htmlspecialchars($file, ENT_QUOTES); ?>">
-                                                    <input type="hidden" name="file_folder" value="<?php echo htmlspecialchars($current_folder, ENT_QUOTES); ?>">
-                                                    <button type="submit" name="delete_file_disk" class="btn btn-danger btn-sm" onclick="return confirm('Delete this file?');">Delete</button>
-                                                </form>
-                                            </td>
-                                        </tr>
-                                        <?php endforeach; ?>
-                                    </tbody>
-                                </table>
+                            <div class="files-container">
+                                <div class="files-grid">
+                                    <div class="row">
+                                    <?php foreach ($fileRows as $r): ?>
+                                        <div class="file-col mb-3">
+                                            <div class="file-card card">
+                                                <div class="card-body p-2 d-flex flex-column" style="height:200px;">
+                                                    <div class="d-flex justify-content-between align-items-start">
+                                                        <div class="file-icon">
+                                                            <?php if ($r['viewable'] && in_array($r['ext'], ['jpg','jpeg','png','gif','webp'])): ?>
+                                                                <img src="<?php echo $r['path']; ?>" alt="" style="max-width:48px; max-height:48px; object-fit:cover;">
+                                                            <?php else: ?>
+                                                                <div style="width:36px;height:36px;background:#eef2f6;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#6b6b6b;font-weight:600;"><?php echo strtoupper(htmlspecialchars($r['ext']?:'')); ?></div>
+                                                            <?php endif; ?>
+                                                        </div>
+                                                        <div>
+                                                            <button class="three-dot btn btn-link p-0" type="button" data-toggle="dropdown" data-boundary="viewport">⋮</button>
+                                                            <div class="dropdown-menu dropdown-menu-right">
+                                                                <a class="dropdown-item" href="<?php echo $r['path']; ?>" target="_blank">Open</a>
+                                                                <a class="dropdown-item" href="<?php echo $r['path']; ?>" download>Download</a>
+                                                                <button type="button" class="dropdown-item editDiskBtn" data-name="<?php echo htmlspecialchars($r['name'], ENT_QUOTES); ?>" data-folder="<?php echo htmlspecialchars($current_folder, ENT_QUOTES); ?>">Edit</button>
+                                                                <a href="#" class="dropdown-item text-danger deleteFileBtn" data-name="<?php echo htmlspecialchars($r['name'], ENT_QUOTES); ?>" data-folder="<?php echo htmlspecialchars($current_folder, ENT_QUOTES); ?>">Delete</a>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="file-meta mt-2" style="flex:1;">
+                                                        <div class="file-name" style="font-weight:700;"><?php echo htmlspecialchars($r['name']); ?></div>
+                                                        <div class="text-muted small"><?php echo htmlspecialchars($r['uploader']); ?> <br> <?php echo htmlspecialchars($r['date']); ?></div>
+                                                    </div>
+                                                    <div class="file-actions mt-2 text-right">
+                                                        <a href="<?php echo $r['path']; ?>" class="btn btn-sm btn-primary" <?php if (!$r['viewable']) echo 'download'; ?>>Open</a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <?php endforeach; ?>
+                                    </div>
+                                </div>
+
+                                <div class="files-list" style="display:none;">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th>Filename</th>
+                                                    <th>Uploaded By</th>
+                                                    <th>Office</th>
+                                                    <th>Date</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            <?php foreach ($fileRows as $r): ?>
+                                                <tr>
+                                                    <td><?php echo htmlspecialchars($r['name']); ?></td>
+                                                    <td><?php echo htmlspecialchars($r['uploader']); ?></td>
+                                                    <td><?php echo htmlspecialchars($r['office']); ?></td>
+                                                    <td><?php echo htmlspecialchars($r['date']); ?></td>
+                                                    <td>
+                                                        <div class="btn-group" role="group">
+                                                            <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-toggle="dropdown" data-boundary="viewport" aria-haspopup="true" aria-expanded="false">
+                                                                Actions
+                                                            </button>
+                                                            <div class="dropdown-menu">
+                                                                <a class="dropdown-item" href="<?php echo $r['path']; ?>" target="_blank">Open</a>
+                                                                <a class="dropdown-item" href="<?php echo $r['path']; ?>" download>Download</a>
+                                                                <button type="button" class="dropdown-item editDiskBtn" data-name="<?php echo htmlspecialchars($r['name'], ENT_QUOTES); ?>" data-folder="<?php echo htmlspecialchars($current_folder, ENT_QUOTES); ?>">Edit</button>
+                                                                <div class="dropdown-divider"></div>
+                                                                <a href="#" class="dropdown-item text-danger deleteFileBtn" data-name="<?php echo htmlspecialchars($r['name'], ENT_QUOTES); ?>" data-folder="<?php echo htmlspecialchars($current_folder, ENT_QUOTES); ?>">Delete</a>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            <?php endforeach; ?>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
                             </div>
                             <?php endif; ?>
 
@@ -855,7 +946,75 @@ $(document).ready(function(){
             $('#full-view-exit').hide();
         }
     });
+
+    // View toggle: switch between grid and list views
+    $('#viewGridBtn').on('click', function(e){
+        e.preventDefault();
+        $('.files-grid').show();
+        $('.files-list').hide();
+        $('#viewGridBtn').addClass('active');
+        $('#viewListBtn').removeClass('active');
+    });
+
+    $('#viewListBtn').on('click', function(e){
+        e.preventDefault();
+        $('.files-list').show();
+        $('.files-grid').hide();
+        $('#viewListBtn').addClass('active');
+        $('#viewGridBtn').removeClass('active');
+    });
 });
+</script>
+
+<!-- Delete Confirmation Modal and handler -->
+<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <form method="post" id="deleteModalForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Delete</h5>
+                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="csrf_token" value="<?php echo $csrf_token; ?>">
+                    <input type="hidden" name="delete_file_disk" value="1">
+                    <input type="hidden" name="delete_file_name" id="modal_delete_file_name">
+                    <input type="hidden" name="file_folder" id="modal_delete_file_folder">
+                    <p class="mb-0">Are you sure you want to delete <strong id="modal_delete_filename_text"></strong>?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Open modal when delete buttons are clicked, populate hidden inputs
+$(document).on('click', '.deleteFileBtn', function(e){
+        e.preventDefault();
+        var name = $(this).data('name');
+        var folder = $(this).data('folder') || '';
+        $('#modal_delete_file_name').val(name);
+        $('#modal_delete_file_folder').val(folder);
+        $('#modal_delete_filename_text').text(name);
+        if (typeof $('#deleteModal').modal === 'function') {
+                $('#deleteModal').modal('show');
+        } else {
+                // fallback behaviour if Bootstrap modal not available
+                var form = $('<form>', { method: 'post', style: 'display:none;' });
+                form.append($('<input>', { type: 'hidden', name: 'csrf_token', value: '<?php echo $csrf_token; ?>' }));
+                form.append($('<input>', { type: 'hidden', name: 'delete_file_disk', value: '1' }));
+                form.append($('<input>', { type: 'hidden', name: 'delete_file_name', value: name }));
+                form.append($('<input>', { type: 'hidden', name: 'file_folder', value: folder }));
+                form.appendTo('body');
+                form.submit();
+        }
+});
+
+// No additional JS needed for the modal form submit — it posts normally and PRG will redirect.
 </script>
 
 <!-- Edit Modal -->

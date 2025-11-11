@@ -257,6 +257,7 @@ input[type="file"] {
     width: 100%;
     background: #F3F8FB;
     height: 100%;
+    background-repeat: no-repeat;
 }
 
 .main-content-inner {
@@ -869,50 +870,86 @@ input[type="file"] {
     border-radius: var(--border-radius);
     transition: border-radius 0.5s ease;
     background: var(--input-bg,#fff);
-    }
+}
 
-    /* Make tables fixed-layout and truncate overflowing cell content */
-    .table.table,
-    table.table.table-bordered {
-        table-layout: fixed;
-        width: 100%;
-    }
+/* Make tables fixed-layout and truncate overflowing cell content */
+.table.table,
+table.table.table-bordered {
+    table-layout: fixed;
+    width: 100%;
+}
 
-    /* responsive wrapper: allow horizontal scroll on small screens */
-    .table-responsive {
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-    }
+/* responsive wrapper: allow horizontal scroll on small screens */
+.table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overflow-y: visible;
+}
 
-    /* truncate long filenames / long content in cells */
+/* Allow dropdowns to overflow table-responsive container */
+.table-responsive .dropdown {
+    position: relative;
+}
+
+.table-responsive .btn-group {
+    position: relative;
+}
+
+.table-responsive .dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: auto;
+    right: 0;
+    z-index: 1000;
+    min-width: 160px;
+    display: none;
+    width: auto !important;
+    min-width: 140px;
+    max-width: 220px; /* tighter max width to avoid overly wide dropdowns */
+    box-sizing: border-box;
+    white-space: normal; /* allow wrapping */
+    word-break: break-word;
+}
+
+.table-responsive .dropdown-menu.show {
+    display: block;
+}
+
+/* truncate long filenames / long content in cells */
+.table.table td,
+.table.table th,
+.table.table.table-bordered td,
+.table.table.table-bordered th {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 220px; /* adjust per your design or use col-specific classes */
+}
+
+/* Allow action column to show dropdowns */
+.table.table td:last-child,
+.table.table.table-bordered td:last-child {
+    overflow: visible;
+}
+
+/* if you want a column to grow, add .col-grow to its th/td */
+.table.table th.col-grow,
+.table.table td.col-grow {
+    max-width: none;
+    white-space: normal;
+}
+
+/* smaller max widths on very small screens */
+@media (max-width: 575.98px) {
     .table.table td,
     .table.table th,
     .table.table.table-bordered td,
     .table.table.table-bordered th {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 220px; /* adjust per your design or use col-specific classes */
-    }
-
-    /* if you want a column to grow, add .col-grow to its th/td */
-    .table.table th.col-grow,
-    .table.table td.col-grow {
-        max-width: none;
-        white-space: normal;
-    }
-
-    /* smaller max widths on very small screens */
-    @media (max-width: 575.98px) {
-        .table.table td,
-        .table.table th,
-        .table.table.table-bordered td,
-        .table.table.table-bordered th {
-            max-width: 140px;
-            font-size: 13px;
-        }
+        max-width: 140px;
+        font-size: 13px;
     }
 }
+
 .input {
     font-size: 0.9rem;
     background-color: transparent;
@@ -1612,10 +1649,15 @@ input:not(:placeholder-shown) ~ .reset {
 .three-dot {
     background: transparent;
     border: none;
-    font-size: 18px;
+    font-size: 28px !important;
     color: #6b6b6b;
     line-height: 1;
     cursor: pointer;
+    padding: 4px 8px !important;
+}
+.three-dot.btn.btn-link {
+    font-size: 23px !important;
+    padding: 0px 2px !important;
 }
 .three-dot:focus { outline: none; }
 
@@ -3531,5 +3573,87 @@ input:not(:placeholder-shown) ~ .reset {
 }
 
 
+.file-card{
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 10px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+/* Prevent file cards from stretching too wide when layout changes (sidebar collapse) */
+.file-card {
+    max-width: 240px;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    transition: transform .12s ease, width .18s ease;
+}
+/* Grid column to hold file cards: fixed width so cards don't expand with container */
+.files-grid .row {
+    display: flex; /* ensure flex layout */
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px; /* spacing between columns */
+}
+.files-grid .file-col {
+    flex: 0 0 240px; /* fixed column width */
+    max-width: 240px;
+    transition: width .18s ease, transform .12s ease;
+}
+.files-grid .file-col .file-card {
+    margin: 0; /* remove extra margins from card itself */
+    width: 100%;
+}
 
+/* Responsive adjustments: scale columns down on narrower viewports */
+@media (max-width: 991.98px) {
+    .files-grid .file-col { flex: 0 0 220px; max-width: 220px; }
+}
+@media (max-width: 767.98px) {
+    .files-grid .file-col { flex: 0 0 48%; max-width: 48%; }
+}
+@media (max-width: 575.98px) {
+    .files-grid .file-col { flex: 0 0 100%; max-width: 100%; }
+}
+/* Ensure content inside file cards is left-aligned */
+.file-card .card-body {
+    align-items: flex-start !important; /* for d-flex flex-column children */
+    text-align: left !important;
+    width: 100%;
+    padding-right: 48px; /* room for the absolute menu button */
+}
+.file-card .file-meta { text-align: left; }
+
+/* Position the three-dot menu in the top-right of the file card */
+.file-card { position: relative; }
+.file-card .three-dot {
+    position: absolute !important;
+    top: 12px;
+    right: 12px;
+    margin: 0 !important;
+}
+
+/* Ensure the dropdown attached to the absolute button is positioned correctly */
+.file-card .dropdown-menu {
+    position: absolute;
+    top: 36px;
+    right: 12px;
+    left: auto;
+    min-width: 140px;
+}
+
+/* Ensure header row inside card lays out icon + title on the left */
+.file-card .card-body > .d-flex {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+    position: relative;
+}
+.file-card .file-icon {
+    margin-right: 12px;
+    align-self: flex-start !important;
+}
+.file-card .file-actions { margin-top: 12px; }
 /*-------------------- END Offset Sidebar ------------------- */
