@@ -527,11 +527,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                                 <div class="dropdown-menu dropdown-menu-right" aria-labelledby="menu-<?php echo md5($d); ?>">
                                                     <a class="dropdown-item" href="#" onclick="renameFolder('<?php echo htmlspecialchars($d, ENT_QUOTES); ?>'); return false;">Rename</a>
                                                     <form method="post" class="px-3 py-1 mb-0" onsubmit="return confirm('Delete folder <?php echo htmlspecialchars($d, ENT_QUOTES); ?>?');">
-                                                        <input type="hidden" name="csrf_token" value="<?php echo $csrf_token; ?>">
-                                                        <input type="hidden" name="folder_action" value="delete">
-                                                        <input type="hidden" name="folder_name" value="<?php echo htmlspecialchars($d, ENT_QUOTES); ?>">
-                                                        <button class="btn btn-link text-danger p-0" type="submit">Delete</button>
+                                                    <input type="hidden" name="csrf_token" value="<?php echo $csrf_token; ?>">
+                                                    <input type="hidden" name="folder_action" value="delete">
+                                                    <input type="hidden" name="folder_name" value="<?php echo htmlspecialchars($d, ENT_QUOTES); ?>">
+                                                    <button type="submit" class="dropdown-item text-danger"> Delete </button>
                                                     </form>
+
                                                 </div>
                                             </div>
                                         </div>

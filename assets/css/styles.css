@@ -3649,7 +3649,7 @@ input:not(:placeholder-shown) ~ .reset {
 }
 
 /* Make the whole card look clickable */
-.file-card { cursor: pointer; }
+.file-card { cursor: pointer; box-shadow: 0 6px 23px rgba(20, 27, 45, 0.14); }
 .file-card .file-meta { text-align: left; }
 
 /* Position the three-dot menu in the top-right of the file card */
@@ -3720,6 +3720,9 @@ input:not(:placeholder-shown) ~ .reset {
     order: 1;
     padding-top: 2px;
 }
+
+.file-card:hover { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.19); transform: translateY(-8px); }
+
 .file-card .file-uploader {
     order: 2;
     margin-top: auto;
