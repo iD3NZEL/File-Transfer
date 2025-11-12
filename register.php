@@ -73,15 +73,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <?php include('includes/css_links.php'); ?>
 </head>
 
-<body>
+<body class="body">
     <div id="preloader">
-        <div class="loader"></div>
+        <div class="loader1"></div>
     </div>
 
     <div class="login-area">
         <div class="container">
-            <div class="login-box1 ptb--100">
-                <form method="POST" action="">
+            <div class="login-box1 ptb--10">
+                <form method="POST" action="" class="form1">
                     <div class="login-form-head1">
                         <h4>Register a New Account</h4>
                     </div>

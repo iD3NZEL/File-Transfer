@@ -550,45 +550,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     <?php endforeach; ?>
                                 </div>
 
-                                <script>
-                                function renameFolder(oldName) {
-                                    var newName = prompt('Rename folder "' + oldName + '" to:', oldName);
-                                    if (!newName) return;
-                                    var form = document.createElement('form');
-                                    form.method = 'post';
-                                    form.style.display = 'none';
-                                    var csrf = document.createElement('input'); csrf.name = 'csrf_token'; csrf.value = '<?php echo $csrf_token; ?>'; form.appendChild(csrf);
-                                    var act = document.createElement('input'); act.name = 'folder_action'; act.value = 'rename'; form.appendChild(act);
-                                    var oldi = document.createElement('input'); oldi.name = 'old_name'; oldi.value = oldName; form.appendChild(oldi);
-                                    var newi = document.createElement('input'); newi.name = 'new_name'; newi.value = newName; form.appendChild(newi);
-                                    document.body.appendChild(form);
-                                    form.submit();
-                                }
-
-                                // Make the whole folder tile clickable, but ignore clicks on interactive controls
-                                document.addEventListener('click', function(e){
-                                    var tile = e.target.closest('.folder-tile');
-                                    if (!tile) return;
-                                    // if clicked inside dropdown/menu/form/button/link, do nothing
-                                    if (e.target.closest('.dropdown') || e.target.closest('button') || e.target.closest('a') || e.target.closest('form') || e.target.closest('input')) return;
-                                    var folder = tile.getAttribute('data-folder');
-                                    if (folder) {
-                                        window.location.href = '?folder=' + encodeURIComponent(folder);
-                                    }
-                                });
-
-                                // keyboard activation (Enter/Space)
-                                document.addEventListener('keydown', function(e){
-                                    if (e.key !== 'Enter' && e.key !== ' ') return;
-                                    var active = document.activeElement;
-                                    if (!active) return;
-                                    if (active.classList && active.classList.contains('folder-tile')) {
-                                        e.preventDefault();
-                                        var folder = active.getAttribute('data-folder');
-                                        if (folder) window.location.href = '?folder=' + encodeURIComponent(folder);
-                                    }
-                                });
-                                </script>
+                                <!-- Folder JS moved to assets/js/upload_script.js (included once at page end) -->
 
                             <?php else: ?>
                             <h4 class="header-title mb-3">Upload Files in "<?php echo htmlspecialchars($current_folder); ?>"</h4>
@@ -603,42 +565,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 </div>
 
                                 <div class="file-preview" id="preview" aria-hidden="true">
-                                    <img id="previewImg" src="" alt="" style="display:none; max-width:200px;">
+                                    <img id="previewImg" src="" alt="">
                                 </div>
 
                                 <button type="submit" class="btn-upload">Upload</button>
                             </form>
 
-                            <script>
-                            (function(){
-                                var input = document.getElementById('task_image');
-                                var fileName = document.getElementById('fileName');
-                                var previewImg = document.getElementById('previewImg');
-
-                                input.addEventListener('change', function(){
-                                    var f = input.files && input.files[0];
-                                    if (!f) {
-                                        fileName.textContent = 'No file chosen';
-                                        previewImg.src = '';
-                                        previewImg.style.display = 'none';
-                                        return;
-                                    }
-
-                                    fileName.textContent = f.name;
-
-                                    if (f.type && f.type.indexOf('image') === 0) {
-                                        var url = URL.createObjectURL(f);
-                                        previewImg.src = url;
-                                        previewImg.style.display = '';
-                                        // revoke object URL after image loads to free memory
-                                        previewImg.onload = function(){ URL.revokeObjectURL(url); };
-                                    } else {
-                                        previewImg.src = '';
-                                        previewImg.style.display = 'none';
-                                    }
-                                });
-                            })();
-                            </script>
+                            <!-- Upload preview JS moved to assets/js/upload_script.js -->
                             <div class="search-box pull-left">
                                 <form class="form" action="#" onsubmit="return false;" aria-label="Search files">
                                     <input type="search" id="searchInput" class="input" placeholder="Search File or Uploader" onkeyup="searchTable()" aria-label="Search input">
@@ -651,41 +584,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 </form>
                             </div>
 
-                            <script>
-                            function searchTable() {
-                                var input = document.getElementById("searchInput");
-                                var filter = (input && input.value || '').toLowerCase();
-                                
-                                // Search in table (list view)
-                                var table = document.querySelector(".table-bordered");
-                                if (table) {
-                                    var tr = table.getElementsByTagName("tr");
-                                    for (var i = 1; i < tr.length; i++) {
-                                        var tds = tr[i].getElementsByTagName("td");
-                                        if (tds.length < 2) continue;
-                                        var filenameText = (tds[0].textContent || tds[0].innerText || '').toLowerCase();
-                                        var uploaderText = (tds[1].textContent || tds[1].innerText || '').toLowerCase();
-                                        if (filenameText.indexOf(filter) > -1 || uploaderText.indexOf(filter) > -1) {
-                                            tr[i].style.display = "";
-                                        } else {
-                                            tr[i].style.display = "none";
-                                        }
-                                    }
-                                }
-                                
-                                // Search in grid (card view)
-                                var gridCards = document.querySelectorAll('.files-grid .file-card');
-                                gridCards.forEach(function(card) {
-                                    var fileName = (card.querySelector('.file-name')?.textContent || '').toLowerCase();
-                                    var uploader = (card.querySelector('.text-muted')?.textContent || '').toLowerCase();
-                                    if (fileName.indexOf(filter) > -1 || uploader.indexOf(filter) > -1) {
-                                        card.parentElement.style.display = "";
-                                    } else {
-                                        card.parentElement.style.display = "none";
-                                    }
-                                });
-                            }
-                            </script>
+                            <!-- searchTable moved to assets/js/upload_script.js -->
                             <!-- uploaded files table -->
                             <h4 class="mt-4">Uploaded Files</h4>
                             <?php if ($flash_success): ?>
@@ -764,18 +663,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <div class="files-grid">
                                     <div class="row">
                                     <?php foreach ($fileRows as $r): ?>
-                                        <div class="file-col mb-3">
+                                        <div class="file-col mb-3"> 
                                             <div class="file-card card">
-                                                <div class="card-body p-2 d-flex flex-column" style="height:200px;">
-                                                    <div class="d-flex justify-content-between align-items-start">
-                                                        <div class="file-icon">
-                                                            <?php if ($r['viewable'] && in_array($r['ext'], ['jpg','jpeg','png','gif','webp'])): ?>
-                                                                <img src="<?php echo $r['path']; ?>" alt="" style="max-width:48px; max-height:48px; object-fit:cover;">
-                                                            <?php else: ?>
-                                                                <div style="width:36px;height:36px;background:#eef2f6;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#6b6b6b;font-weight:600;"><?php echo strtoupper(htmlspecialchars($r['ext']?:'')); ?></div>
-                                                            <?php endif; ?>
-                                                        </div>
-                                                        <div>
+                                                <div class="card-body p-2 d-flex flex-column">
+                                                    <div class="file-title w-100 d-flex align-items-start justify-content-between">
+                                                        <div class="file-name"><?php echo htmlspecialchars($r['name']); ?></div>
+                                                        <div class="file-controls">
                                                             <button class="three-dot btn btn-link p-0" type="button" data-toggle="dropdown" data-boundary="viewport">⋮</button>
                                                             <div class="dropdown-menu dropdown-menu-right">
                                                                 <a class="dropdown-item" href="<?php echo $r['path']; ?>" target="_blank">Open</a>
@@ -785,13 +678,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div class="file-meta mt-2" style="flex:1;">
-                                                        <div class="file-name" style="font-weight:700;"><?php echo htmlspecialchars($r['name']); ?></div>
-                                                        <div class="text-muted small"><?php echo htmlspecialchars($r['uploader']); ?> <br> <?php echo htmlspecialchars($r['date']); ?></div>
+
+                                                   <div class="file-preview-center" style="position: relative;">
+                                                        <div class="file-icon">
+                                                            <?php 
+                                                            $ext = strtolower($r['ext']);
+                                                            $path = $r['path'];
+                                                            $name = htmlspecialchars($r['name']);
+                                                            ?>
+
+                                                            <?php if ($r['viewable'] && in_array($ext, ['jpg','jpeg','png','gif','webp'])): ?>
+                                                                <img src="<?php echo $path; ?>" alt="<?php echo $name; ?>" style="width:100%;">
+
+                                                            <?php elseif (in_array($ext, ['pdf'])): ?>
+                                                                <iframe src="<?php echo $path; ?>" width="100%" height="400px" style="border:none;"></iframe>
+
+                                                            <?php else: ?>
+                                                                <div class="file-ext-badge"><?php echo strtoupper(htmlspecialchars($ext ?: '')); ?></div>
+                                                            <?php endif; ?>
+                                                        </div>
+
+                                                        <!-- Transparent clickable overlay -->
+                                                        <a href="<?php echo $path; ?>" target="_blank" 
+                                                        title="Open <?php echo $name; ?>" 
+                                                        style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:10;">
+                                                        </a>
                                                     </div>
-                                                    <div class="file-actions mt-2 text-right">
-                                                        <a href="<?php echo $r['path']; ?>" class="btn btn-sm btn-primary" <?php if (!$r['viewable']) echo 'download'; ?>>Open</a>
+
+
+                                                    <div class="file-uploader text-muted small mt-2">
+                                                         <?php echo htmlspecialchars($r['uploader']); ?> • <?php echo htmlspecialchars($r['date']); ?>
                                                     </div>
+
+                                                    <!-- Open action moved to card click; button removed -->
                                                 </div>
                                             </div>
                                         </div>
@@ -799,7 +718,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     </div>
                                 </div>
 
-                                <div class="files-list" style="display:none;">
+                                <div class="files-list">
                                     <div class="table-responsive">
                                         <table class="table table-bordered">
                                             <thead>
@@ -814,7 +733,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                             <tbody>
                                             <?php foreach ($fileRows as $r): ?>
                                                 <tr>
-                                                    <td><?php echo htmlspecialchars($r['name']); ?></td>
+                                                    <td href="<?php echo $r['path']; ?>" target="blank"><?php echo htmlspecialchars($r['name']); ?>></td>
                                                     <td><?php echo htmlspecialchars($r['uploader']); ?></td>
                                                     <td><?php echo htmlspecialchars($r['office']); ?></td>
                                                     <td><?php echo htmlspecialchars($r['date']); ?></td>
@@ -853,120 +772,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 
 <?php include('includes/script_links.php'); ?>
-<script>
-$(document).ready(function(){
-    // Use event delegation for dynamically added elements
-    $(document).on('click', '.editBtn', function(){
-        var fileId = $(this).data('id');
-        var fileName = $(this).data('name');
-        $('#file_id').val(fileId);
-        $('#new_file_name').val(fileName);
-        $('#old_name').val('');
-        $('#modal_file_folder').val('');
-        $('#modal_submit').attr('name', 'update_file_name');
-        
-        // Make sure Bootstrap modal is available
-        if(typeof $('#editModal').modal === 'function') {
-            $('#editModal').modal('show');
-        } else {
-            console.error('Bootstrap modal not initialized');
-        }
-    });
-    $(document).on('click', '.editDiskBtn', function(){
-        var fileName = $(this).data('name');
-        var folder = $(this).data('folder');
-        $('#file_id').val('');
-        $('#new_file_name').val(fileName);
-        $('#old_name').val(fileName);
-        $('#modal_file_folder').val(folder);
-        $('#modal_submit').attr('name', 'update_file_name_disk');
-        if(typeof $('#editModal').modal === 'function') {
-            $('#editModal').modal('show');
-        }
-    });
-    
-    // Initialize Bootstrap modal
-    if(typeof $.fn.modal === 'undefined') {
-        console.error('Bootstrap modal plugin not loaded');
-    }
 
-    // Handle fullscreen state
-    var isFullScreen = false;
-    
-    function enterFullScreen() {
-        var elem = document.documentElement;
-        if (elem.requestFullscreen) {
-            elem.requestFullscreen();
-        } else if (elem.webkitRequestFullscreen) {
-            elem.webkitRequestFullscreen();
-        } else if (elem.msRequestFullscreen) {
-            elem.msRequestFullscreen();
-        }
-        isFullScreen = true;
-        $('#full-view').hide();
-        $('#full-view-exit').show();
-    }
-
-    function exitFullScreen() {
-        if (document.exitFullscreen) {
-            document.exitFullscreen();
-        } else if (document.webkitExitFullscreen) {
-            document.webkitExitFullscreen();
-        } else if (document.msExitFullscreen) {
-            document.msExitFullscreen();
-        }
-        isFullScreen = false;
-        $('#full-view').show();
-        $('#full-view-exit').hide();
-    }
-
-    $('#full-view').click(function(e){
-        e.preventDefault();
-        e.stopPropagation();
-        enterFullScreen();
-    });
-
-    $('#full-view-exit').click(function(e){
-        e.preventDefault();
-        e.stopPropagation();
-        exitFullScreen();
-    });
-
-    $('#sidebarToggle').click(function(e){
-        e.preventDefault();
-        e.stopPropagation();
-        $('body').toggleClass('sidebar-collapsed');
-    });
-
-    // Listen for fullscreen change events
-    document.addEventListener('fullscreenchange', function() {
-        if (!document.fullscreenElement) {
-            isFullScreen = false;
-            $('#full-view').show();
-            $('#full-view-exit').hide();
-        }
-    });
-
-    // View toggle: switch between grid and list views
-    $('#viewGridBtn').on('click', function(e){
-        e.preventDefault();
-        $('.files-grid').show();
-        $('.files-list').hide();
-        $('#viewGridBtn').addClass('active');
-        $('#viewListBtn').removeClass('active');
-    });
-
-    $('#viewListBtn').on('click', function(e){
-        e.preventDefault();
-        $('.files-list').show();
-        $('.files-grid').hide();
-        $('#viewListBtn').addClass('active');
-        $('#viewGridBtn').removeClass('active');
-    });
-});
-</script>
-
-<!-- Delete Confirmation Modal and handler -->
+<!-- Delete Confirmation Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-sm" role="document">
         <div class="modal-content">
@@ -991,31 +798,8 @@ $(document).ready(function(){
     </div>
 </div>
 
-<script>
-// Open modal when delete buttons are clicked, populate hidden inputs
-$(document).on('click', '.deleteFileBtn', function(e){
-        e.preventDefault();
-        var name = $(this).data('name');
-        var folder = $(this).data('folder') || '';
-        $('#modal_delete_file_name').val(name);
-        $('#modal_delete_file_folder').val(folder);
-        $('#modal_delete_filename_text').text(name);
-        if (typeof $('#deleteModal').modal === 'function') {
-                $('#deleteModal').modal('show');
-        } else {
-                // fallback behaviour if Bootstrap modal not available
-                var form = $('<form>', { method: 'post', style: 'display:none;' });
-                form.append($('<input>', { type: 'hidden', name: 'csrf_token', value: '<?php echo $csrf_token; ?>' }));
-                form.append($('<input>', { type: 'hidden', name: 'delete_file_disk', value: '1' }));
-                form.append($('<input>', { type: 'hidden', name: 'delete_file_name', value: name }));
-                form.append($('<input>', { type: 'hidden', name: 'file_folder', value: folder }));
-                form.appendTo('body');
-                form.submit();
-        }
-});
-
-// No additional JS needed for the modal form submit — it posts normally and PRG will redirect.
-</script>
+<!-- Include consolidated script file (depends on jQuery/Bootstrap loaded by includes/script_links.php) -->
+<script src="assets/js/upload_script.js"></script>
 
 <!-- Edit Modal -->
 <div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-hidden="true">

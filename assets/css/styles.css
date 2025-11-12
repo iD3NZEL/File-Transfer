@@ -75,7 +75,7 @@ html {
     height: 100vh;
     margin: 0;
  }
-
+ 
 img, svg, video {
     max-width: 100%;
     height: auto;
@@ -189,6 +189,17 @@ input[type="file"] {
     background: #fff;
 }
 
+/* preview image used in upload form */
+#previewImg { display: none; max-width: 200px; }
+
+/* file card layout specifics previously inline */
+.file-card .card-body { height: 200px; }
+.file-card .file-icon img { max-width:48px; max-height:48px; object-fit:cover; }
+.file-card .file-ext-badge { width:36px; height:36px; background:#eef2f6; border-radius:6px; display:flex; align-items:center; justify-content:center; color:#6b6b6b; font-weight:600; }
+.file-card .file-meta { flex: 1; }
+.file-card .file-name { font-weight:700; }
+.files-list { display: none; }
+
 .btn-upload {
     padding: 8px 18px;
     background: #10b981;
@@ -262,6 +273,8 @@ input[type="file"] {
 
 .main-content-inner {
     padding: 0 30px 50px;
+    height: 100%;
+    background: #F3F8FB;
 }
 
 /*------------------------- END Core Css -------------------*/
@@ -1656,7 +1669,7 @@ input:not(:placeholder-shown) ~ .reset {
     padding: 4px 8px !important;
 }
 .three-dot.btn.btn-link {
-    font-size: 23px !important;
+    font-size: 18px !important;
     padding: 0px 2px !important;
 }
 .three-dot:focus { outline: none; }
@@ -2788,6 +2801,12 @@ input:not(:placeholder-shown) ~ .reset {
         background-attachment: fixed;
     }
 
+    .login-area1 {
+        background-size: auto;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }
 
     .login-box {
         display: -webkit-box;
@@ -2816,6 +2835,7 @@ input:not(:placeholder-shown) ~ .reset {
         width: 600px;
         max-width: 100%;
         background: #fff;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.19)
         
     }
 
@@ -3619,20 +3639,27 @@ input:not(:placeholder-shown) ~ .reset {
 }
 /* Ensure content inside file cards is left-aligned */
 .file-card .card-body {
-    align-items: flex-start !important; /* for d-flex flex-column children */
+    display: flex;
+    flex-direction: column;
+    align-items: stretch !important;
     text-align: left !important;
     width: 100%;
-    padding-right: 48px; /* room for the absolute menu button */
+    padding-right: 12px;
+    justify-content: flex-start; /* title top, preview center, uploader bottom via order */
 }
+
+/* Make the whole card look clickable */
+.file-card { cursor: pointer; }
 .file-card .file-meta { text-align: left; }
 
 /* Position the three-dot menu in the top-right of the file card */
 .file-card { position: relative; }
 .file-card .three-dot {
-    position: absolute !important;
-    top: 12px;
-    right: 12px;
-    margin: 0 !important;
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0 0 0 0 !important;
+    font-size: 8px !important;
 }
 
 /* Ensure the dropdown attached to the absolute button is positioned correctly */
@@ -3652,8 +3679,58 @@ input:not(:placeholder-shown) ~ .reset {
     position: relative;
 }
 .file-card .file-icon {
-    margin-right: 12px;
-    align-self: flex-start !important;
+    margin: 5px;
+    align-self: center !important;
 }
-.file-card .file-actions { margin-top: 12px; }
+.file-card .file-actions { margin-top: 2px; }
+/* file card ordering for title / preview / uploader */
+.file-card .file-title { order: 1; align-self:stretch; text-align:left; padding-bottom:2px; }
+/* --- Keep your current code --- */
+/* Add or override with the following adjustments */
+
+.file-card .file-preview-center {
+    order: 2;
+    width: 100%;
+    height: 140px; /* fixed preview height */
+    overflow: hidden; /* hides rest of file */
+    display: flex;
+    align-items: flex-start; /* align content to top */
+    justify-content: center;
+    border-radius: 4px;
+    background-color: #fafafa;
+    margin-bottom: 6px;
+}
+
+/* Crop to show only top part of the file/image */
+.file-card .file-preview-center img,
+.file-card .file-preview-center embed,
+.file-card .file-preview-center object {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: none;      /* no scaling */
+    object-position: top;  /* anchor to top */
+    transform: translateY(0); /* ensures top alignment */
+}
+
+
+
+/* Adjust other elements slightly for spacing */
+.file-card .file-title {
+    order: 1;
+    padding-top: 2px;
+}
+.file-card .file-uploader {
+    order: 2;
+    margin-top: auto;
+}
+.file-card .file-uploader { order: 4; align-self:stretch; text-align:left; color:#6b6b6b; position: absolute; bottom: 0; margin-bottom: 10px;}
+.file-card .file-actions { order: 5; align-self:stretch; text-align:right; }
+.file-card .file-icon img { max-width:200px; max-height:140px; object-fit:contain; }
+.file-card .file-ext-badge { width:180px; height:140px; font-size:10px !important; display:flex; align-items:center; justify-content:center; }
+
+/* Title row controls */
+.file-card .file-title { display:flex; justify-content:space-between; align-items:center; }
+.file-card .file-name { font-size:13px; font-weight:700; color:#263238; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:calc(100% - 10px); }
+.file-card .file-controls { display:flex; align-items:center; }
 /*-------------------- END Offset Sidebar ------------------- */
