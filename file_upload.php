@@ -422,10 +422,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="row align-items-center">
                     <div class="col-sm-6">
                         <div class="breadcrumbs-area clearfix">
-                            <h4 class="page-title pull-left">Upload File</h4>
+                            <h4 class="page-title pull-left">Files</h4>
                             <ul class="breadcrumbs pull-left">
                                 <li><a href="home.php">Home</a></li>
-                                <li><span>Upload File</span></li>
+                                <li><span>Files</span></li>
                             </ul>
                         </div>
                     </div>
@@ -465,10 +465,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         $display_name = htmlspecialchars($row['name']);
                                     }
                                 }
-                            }
-?>
-                            <h4 class="user-name dropdown-toggle" data-toggle="dropdown"><?php echo $display_name; ?></h4>
-<?php
+                            }?>
+                            <h4 class="user-name dropdown-toggle" data-toggle="dropdown"><?php echo $display_name; ?></h4><?php
                             $display_office = '';
                             if (isset($conn) && $conn instanceof mysqli) {
                                 if ($stmt = $conn->prepare("SELECT office FROM users WHERE username = ? LIMIT 1")) {
@@ -539,8 +537,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                                         <div class="folder-preview" aria-hidden="true">
                                             <!-- placeholder preview: simple folder icon centered -->
-                                            <svg width="48" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" fill="#f1c40f" />
+                                            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" fill="#ffcc02ff" />
                                             </svg>
                                         </div>
 
@@ -589,11 +587,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <!-- uploaded files table -->
                             <h4 class="mt-4">Uploaded Files</h4>
                             <?php if ($flash_success): ?>
-                                <div class="alert alert-success"><?php echo htmlspecialchars($flash_success); ?></div>
+                            <div class="alert alert-success" id="flashMessage"><?php echo htmlspecialchars($flash_success); ?></div>
                             <?php endif; ?>
+
                             <?php if ($flash_error): ?>
-                                <div class="alert alert-danger"><?php echo htmlspecialchars($flash_error); ?></div>
+                                <div class="alert alert-danger" id="flashMessage"><?php echo htmlspecialchars($flash_error); ?></div>
                             <?php endif; ?>
+                                <script>
+                                    // Automatically hide the flash message after 5 seconds (5000 ms)
+                                    setTimeout(() => {
+                                        const flash = document.getElementById('flashMessage');
+                                        if (flash) {
+                                            // Add a fade-out effect
+                                            flash.style.transition = 'opacity 0.5s ease';
+                                            flash.style.opacity = '0';
+                                            setTimeout(() => flash.remove(), 500); // Remove element after fade-out
+                                        }
+                                    }, 5000);
+                                </script>
                             <?php
                                 // Prepare file list from disk
                                 $path = folder_path($current_folder);
@@ -608,7 +619,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     $uploader = '';
                                     $upload_date = date('Y-m-d H:i:s', filemtime($path . $file));
                                     if (isset($conn) && $conn instanceof mysqli) {
-                                        $stmt = $conn->prepare('SELECT username, upload_date FROM uploads WHERE filename = ? OR system_filename = ? LIMIT 1');
+                                        $stmt = $conn->prepare('SELECT username, upload_date, office FROM uploads WHERE filename = ? OR system_filename = ? LIMIT 1');
                                         if ($stmt) {
                                             $stmt->bind_param('ss', $file, $file);
                                             $stmt->execute();
@@ -616,6 +627,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                             if ($r = $res->fetch_assoc()) {
                                                 $uploader = $r['username'] ?? '';
                                                 if (!empty($r['upload_date'])) $upload_date = $r['upload_date'];
+                                                if (!empty($r['office'])) $office = $r['office'];
                                             }
                                             $stmt->close();
                                         }
@@ -708,7 +720,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
                                                     <div class="file-uploader text-muted small mt-2">
-                                                         <?php echo htmlspecialchars($r['uploader']); ?> • <?php echo htmlspecialchars($r['date']); ?>
+                                                         <?php echo htmlspecialchars($r['uploader']); ?> • <?php echo htmlspecialchars($r['office']); ?> <br> <?php echo htmlspecialchars($r['date']); ?>        
                                                     </div>
 
                                                     <!-- Open action moved to card click; button removed -->
