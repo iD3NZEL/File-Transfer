@@ -552,6 +552,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <!-- Folder JS moved to assets/js/upload_script.js (included once at page end) -->
 
                             <?php else: ?>
+                                <a href="javascript:history.back()" class="btn btn-primary mb-3">🡨 Return</a>
                             <h4 class="header-title mb-3">Upload Files in "<?php echo htmlspecialchars($current_folder); ?>"</h4>
 
                             <form method="post" enctype="multipart/form-data" class="upload-form">

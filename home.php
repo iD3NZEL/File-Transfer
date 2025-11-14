@@ -7,6 +7,8 @@ if (!isset($_SESSION['username'])) {
     exit();
 }
 
+ob_end_flush();
+
 $username = $_SESSION['username'];
 
 // Fetch user info from DB to get ID
