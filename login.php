@@ -56,7 +56,7 @@ $_SESSION['role'] = ($_SESSION['id'] == 1) ? 'admin' : 'user';
                 <form method="POST" action="">
                     <div class="login-form-head">
                                     <div class="sjlogo">
-                        <a href="home.php"><img src="assets/images/icon/sjlogo.png" alt="logo"></a><h4>Sign In</h4>
+                        <img src="assets/images/icon/sjlogo.png" alt="logo"></a><h4>Sign In</h4>
                     </div>
                         
                     </div>
