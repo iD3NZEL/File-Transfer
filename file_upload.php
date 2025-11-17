@@ -424,7 +424,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="breadcrumbs-area clearfix">
                             <h4 class="page-title pull-left">Files</h4>
                             <ul class="breadcrumbs pull-left">
-                                <li><a href="home.php">Home</a></li>
+                                <li><a href="index.php">Home</a></li>
                                 <li><span>Files</span></li>
                             </ul>
                         </div>

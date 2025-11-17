@@ -22,7 +22,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 $_SESSION['username'] = $row['username'];
 $_SESSION['role'] = ($_SESSION['id'] == 1) ? 'admin' : 'user';
 
-            header("Location: home.php");
+            header("Location: index.php");
             exit;
         } else {
             $error = "Invalid password.";

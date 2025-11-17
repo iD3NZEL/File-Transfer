@@ -116,7 +116,7 @@ $greeting_message = $greetings[array_rand($greetings)];
                         <div class="breadcrumbs-area clearfix">
                             <h4 class="page-title pull-left">Home</h4>
                             <ul class="breadcrumbs pull-left">
-                                <li><a href="home.php">Home</a></li>
+                                <li><a href="index.php">Home</a></li>
                                 <li><span>Welcome</span></li>
                             </ul>
                         </div>
