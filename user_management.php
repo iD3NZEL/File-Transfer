@@ -10,7 +10,7 @@ if (!isset($_SESSION['id'])) {
 
 // ✅ Redirect if not admin (only ID 1 can access)
 if ($_SESSION['id'] != 1) {
-    header("Location: home.php");
+    header("Location: index.php");
     exit;
 }
 
@@ -95,7 +95,7 @@ if (isset($_POST['delete_user'])) {
                         <div class="breadcrumbs-area clearfix">
                             <h4 class="page-title pull-left">User Management</h4>
                             <ul class="breadcrumbs pull-left">
-                                <li><a href="home.php">Home</a></li>
+                                <li><a href="index.php">Home</a></li>
                                 <li><span>Users</span></li>
                             </ul>
                         </div>

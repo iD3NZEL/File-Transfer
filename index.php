@@ -1,4 +1,5 @@
 <?php
+ob_start();
 session_start();
 include('db_connect.php');
 
@@ -48,7 +49,7 @@ $greeting_message = $greetings[array_rand($greetings)];
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <title>Home</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=1200">
     <link rel="shortcut icon" type="image/png" href="assets/images/icon/favicon.ico">
     <?php
     function _css_ver($relPath) {
@@ -68,6 +69,8 @@ $greeting_message = $greetings[array_rand($greetings)];
     <link rel="stylesheet" href="assets/css/responsive.css?v=<?php echo _css_ver('assets/css/responsive.css'); ?>">
     <script src="assets/js/vendor/modernizr-2.8.3.min.js"></script>
 </head>
+
+
 
 <body>
     <div class="page-container">
@@ -116,7 +119,7 @@ $greeting_message = $greetings[array_rand($greetings)];
                         <div class="breadcrumbs-area clearfix">
                             <h4 class="page-title pull-left">Home</h4>
                             <ul class="breadcrumbs pull-left">
-                                <li><a href="home.php">Home</a></li>
+                                <li><a href="index.php">Home</a></li>
                                 <li><span>Welcome</span></li>
                             </ul>
                         </div>

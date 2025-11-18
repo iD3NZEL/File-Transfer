@@ -77,6 +77,12 @@ html {
     margin: 0;
  }
  
+/* Hide login background on all dashboard/admin pages */
+body:not(.login-area):not(.login-page) {
+    background-image: none !important;
+    background-color: #F3F8FB !important;
+}
+ 
 img, svg, video {
     max-width: 100%;
     height: auto;
@@ -3775,5 +3781,264 @@ input:not(:placeholder-shown) ~ .reset {
     html, body {
         overflow-x: auto;
     }
+    /* -------------------------------------------------
+   1. ALWAYS SHOW SIDEBAR IN SPLIT-SCREEN (narrow + tall)
+   ------------------------------------------------- */
+@media (max-width: 991.98px) and (min-height: 600px) {
+    /* Default state = visible */
+    .sidebar-menu {
+        transform: translateX(0) !important;
+        left: 0 !important;
+    }
+    .page-container {
+        padding-left: 280px !important;
+        transition: padding-left 0.3s ease;
+    }
+
+    /* -------------------------------------------------
+       2. COLLAPSE WHEN .sbar_collapsed IS ADDED
+       ------------------------------------------------- */
+    .sbar_collapsed .sidebar-menu {
+        transform: translateX(-100%) !important;
+        left: -280px !important;
+    }
+    .sbar_collapsed .page-container {
+        padding-left: 0 !important;
+    }
+
+    /* -------------------------------------------------
+       3. OPTIONAL: horizontal scroll if the window is too narrow
+       ------------------------------------------------- */
+    html, body { overflow-x: auto; }
+}
+/* === MAIN CONTENT FILL FIX === */
+.page-container {
+    transition: padding-left .3s ease;
+    padding-left: 280px;   /* default */
+}
+.sbar_collapsed .page-container {
+    padding-left: 0 !important;
+}
+.main-content{
+    width:100% !important;
+    margin-left:0 !important;
+    padding-left:30px !important;
+    padding-right:30px !important;
+    transition:all .3s ease;
+}
+.main-content-inner {
+    width: 100% !important;
+    padding-left: 30px !important;
+    padding-right: 30px !important;
+    box-sizing: border-box;
+    transition: all 0.3s ease;
+}
+.sbar_collapsed .main-content{
+    padding-left: 0 !important;
+}
+.sbar_collapsed .main-content-inner {
+    padding-left: 0 !important; /* or 0 for full width */
+}
+/* =====================================================
+   FULL-WIDTH MAIN CONTENT WHEN SIDEBAR IS COLLAPSED
+   ===================================================== */
+.page-container {
+    transition: padding-left 0.3s ease;
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* When collapsed → remove left padding */
+.sbar_collapsed .page-container {
+    padding-left: 0 !important;
+}
+
+/* Main content: stretch to fill */
+.main-content,
+.main-content-inner {
+    width: 100% !important;
+    margin-left: 0 !important;
+    padding-left: 30px !important;   /* your original inner padding */
+    padding-right: 30px !important;
+    box-sizing: border-box;
+    transition: padding 0.3s ease;
+}
+
+/* When collapsed → remove extra left gap */
+.sbar_collapsed .main-content,
+.sbar_collapsed .main-content-inner {
+    padding-left: 15px !important;   /* or 0 for full edge-to-edge */
+    margin-left: 0 !important;
+}
+
+/* Ensure no fixed width or margin-left */
+.main-content > *,
+.main-content-inner > * {
+    max-width: 100%;
+    width: 100%;
+}
+
+/* Optional: smooth transition */
+.page-container,
+.main-content,
+.main-content-inner {
+    transition: all 0.3s ease;
+}
+/* =====================================================
+   1. FULL‑WIDTH HOME PAGE WHEN SIDEBAR IS COLLAPSED
+   ===================================================== */
+.page-container {
+    transition: padding-left 0.3s ease;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Remove left padding when collapsed */
+.sbar_collapsed .page-container {
+    padding-left: 0 !important;
+}
+
+/* -----------------------------------------------------------------
+   2. MAIN CONTENT – stretch 100% and remove any left gap
+   ----------------------------------------------------------------- */
+.main-content,
+.main-content-inner {
+    width: 100% !important;
+    margin-left: 0 !important;
+    padding-left: 30px !important;   /* keep your original inner padding */
+    padding-right: 30px !important;
+    box-sizing: border-box;
+    transition: all 0.3s ease;
+}
+
+/* When collapsed → **zero left padding** (full edge‑to‑edge) */
+.sbar_collapsed .main-content,
+.sbar_collapsed .main-content-inner {
+    padding-left: 0 !important;      /* ← THIS removes the gap */
+}
+
+/* Ensure any inner containers also fill the width */
+.main-content > *,
+.main-content-inner > * {
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* -----------------------------------------------------------------
+   3. OPTIONAL: keep a tiny gutter on very small screens
+   ----------------------------------------------------------------- */
+@media (max-width: 575.98px) {
+    .sbar_collapsed .main-content,
+    .sbar_collapsed .main-content-inner {
+        padding-left: 15px !important;
+        padding-right: 15px !important;
+    }
+}
+
+/* -----------------------------------------------------------------
+   4. SMOOTH TRANSITION (nice animation when toggling)
+   ----------------------------------------------------------------- */
+.page-container,
+.main-content,
+.main-content-inner {
+    transition: padding-left 0.3s ease, padding 0.3s ease;
+}
+/* FULL-WIDTH CONTENT WHEN SIDEBAR COLLAPSED */
+.page-container { transition: padding-left .3s ease; }
+.sbar_collapsed .page-container { padding-left:0 !important; }
+
+.main-content,
+.main-content-inner {
+    width:100% !important;
+    margin-left:0 !important;
+    padding-left:30px !important;
+    padding-right:30px !important;
+    box-sizing:border-box;
+    transition:all .3s ease;
+}
+.sbar_collapsed .main-content,
+.sbar_collapsed .main-content-inner {
+    padding-left:0 !important;   /* <-- removes the gap */
+}
+/* =====================================================
+   FULL-WIDTH MAIN CONTENT WHEN SIDEBAR COLLAPSED
+   ===================================================== */
+* { box-sizing: border-box; }
+
+.page-container {
+    transition: padding-left 0.3s ease;
+    width: 100%;
+}
+
+.sbar_collapsed .page-container {
+    padding-left: 0 !important;
+}
+
+.main-content,
+.main-content-inner {
+    width: 100% !important;
+    margin-left: 0 !important;
+    padding-left: 30px !important;
+    padding-right: 30px !important;
+    transition: all 0.3s ease;
+}
+
+.sbar_collapsed .main-content,
+.sbar_collapsed .main-content-inner {
+    padding-left: 0 !important;   /* FULL EDGE-TO-EDGE */
+}
+
+/* Optional: tiny gutter on mobile */
+@media (max-width: 575px) {
+    .sbar_collapsed .main-content,
+    .sbar_collapsed .main-content-inner {
+        padding-left: 15px !important;
+        padding-right: 15px !important;
+    }
+}
+/* =====================================================
+   MAIN CONTENT – FILL THE SIDEBAR SPACE WHEN COLLAPSED
+   ===================================================== */
+* { box-sizing: border-box; }
+
+.page-container {
+    transition: padding-left 0.3s ease;
+    width: 100%;
+    padding-left: 280px;          /* default when sidebar is visible */
+}
+
+.sbar_collapsed .page-container {
+    padding-left: 0 !important;   /* remove left space */
+}
+
+/* MAIN CONTENT – stretch full width */
+.main-content {
+    width: 100% !important;
+    margin-left: 0 !important;
+    padding-left: 30px !important;   /* your original inner padding */
+    padding-right: 30px !important;
+    transition: padding-left 0.3s ease, padding 0.3s ease;
+}
+
+/* When collapsed → ZERO left padding */
+.sbar_collapsed .main-content {
+    padding-left: 0 !important;      /* THIS IS THE KEY */
+}
+
+/* Optional: keep a tiny gutter on very small screens */
+@media (max-width: 575px) {
+    .sbar_collapsed .main-content {
+        padding-left: 15px !important;
+        padding-right: 15px !important;
+    }
+}
+
+/* Smooth animation */
+.page-container,
+.main-content {
+    transition: all 0.3s ease;
+}
 }
 /*-------------------- END Offset Sidebar ------------------- */
