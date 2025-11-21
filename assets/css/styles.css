@@ -109,7 +109,7 @@ img, svg, video {
         transform: translateX(-100%);
         transition: transform 0.25s ease;
         width: 280px;
-        height: 380%;
+        height: 380px;
         position: fixed;
         flex-shrink: 0;
     }
@@ -239,7 +239,7 @@ input[type="file"] {
 
 .page-container {
     width: 100%;
-    height: auto;
+    height: 100%;
     min-height: 100vh;
     padding-left: 280px;
     -webkit-transition: padding-left 0.3s ease 0s;
@@ -299,6 +299,7 @@ input[type="file"] {
     height: 100vh;
     min-width: 250px;
     width: 280px;
+    height: 120%;
     overflow: hidden;
     background: #062676;
     box-shadow: 2px 0 32px rgba(0, 0, 0, 0.05);
@@ -3776,7 +3777,7 @@ input:not(:placeholder-shown) ~ .reset {
         left: 0 !important;
     }
     .page-container {
-        /* padding-left: 280px !important; */
+        padding-left: 280px !important;
     }
     /* Optional: horizontal scroll instead of collapse */
     html, body {

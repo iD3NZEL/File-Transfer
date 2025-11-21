@@ -844,13 +844,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 
 </body>
-<script>
-// Force sidebar to stay open on desktop after page load
-document.addEventListener("DOMContentLoaded", function() {
-    if (window.innerWidth >= 992) {
-        document.body.classList.remove('sbar_collapsed');
-        document.querySelector('.page-container')?.classList.remove('sbar_collapsed');
-    }
-});
-</script>
 </html>
