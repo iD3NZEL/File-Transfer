@@ -163,4 +163,13 @@
         });
     }
 
+// Force sidebar to stay open on desktop after page load
+document.addEventListener("DOMContentLoaded", function() {
+    if (window.innerWidth >= 992) {
+        document.body.classList.remove('sbar_collapsed');
+        document.querySelector('.page-container')?.classList.remove('sbar_collapsed');
+    }
+});
+
 })(jQuery);
+
