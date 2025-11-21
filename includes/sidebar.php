@@ -5,15 +5,15 @@ $current_page = basename($_SERVER['PHP_SELF']);
 <div class="sidebar-menu">
     <div class="sidebar-header">
         <div class="logo">
-            <a href="home.php"><img src="assets/images/icon/sjlogo.png" alt="logo"></a>
+            <a href="index.php"><img src="assets/images/icon/sjlogo.png" alt="logo"></a>
         </div>
     </div>
     <div class="main-menu">
         <div class="menu-inner">
             <nav>
                 <ul class="metismenu" id="menu">
-                    <li class="<?php echo $current_page == 'home.php' ? 'active' : ''; ?>">
-                        <a href="home.php"><i class="ti-home"></i><span>Home</span></a>
+                    <li class="<?php echo $current_page == 'index.php' ? 'active' : ''; ?>">
+                        <a href="index.php"><i class="ti-home"></i><span>Home</span></a>
                     </li>
                     <li class="<?php echo $current_page == 'file_upload.php' ? 'active' : ''; ?>">
                         <a href="file_upload.php"><i class="ti-file"></i><span>Files</span></a>

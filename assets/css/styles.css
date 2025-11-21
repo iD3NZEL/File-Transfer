@@ -3775,7 +3775,7 @@ input:not(:placeholder-shown) ~ .reset {
         left: 0 !important;
     }
     .page-container {
-        padding-left: 280px !important;
+        /* padding-left: 280px !important; */
     }
     /* Optional: horizontal scroll instead of collapse */
     html, body {
@@ -3791,7 +3791,7 @@ input:not(:placeholder-shown) ~ .reset {
         left: 0 !important;
     }
     .page-container {
-        padding-left: 280px !important;
+        padding-left: 280px;
         transition: padding-left 0.3s ease;
     }
 

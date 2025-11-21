@@ -286,6 +286,7 @@
     /* sidebar */
     .sidebar-menu {
         width: 306px;
+
     }
     .nav-btn {
         position: fixed;
@@ -329,6 +330,8 @@
     .page-container,
     .sbar_collapsed.page-container {
         padding-left: 0;
+        /* min-width: 100vw; */
+
     }
     /* main content */
     .search-box input {
@@ -859,4 +862,66 @@
     .offset-area {
         width: 300px;
     }
+    /* ========================================= */
+/* FIX: Sidebar OPEN by default on Desktop   */
+/* ========================================= */
+
+/* Default state on desktop (≥992px): Sidebar OPEN */
+@media (min-width: 992px) {
+    /* Sidebar visible and in correct position by default */
+    .page-container {
+        padding-left: 306px; /* or 365px depending on your design */
+    }
+
+    .sidebar-menu {
+        left: 0 !important;
+        width: 306px; /* adjust if you use 365px in larger screens */
+    }
+
+    .nav-btn {
+        position: fixed;
+        z-index: 99;
+        left: 304px; /* 306px - 2px offset for button */
+        background: #303641;
+        padding: 14px;
+        top: 0;
+    }
+
+    .nav-btn span {
+        background: #fffbfb;
+    }
+
+    /* Only collapse when .sbar_collapsed is explicitly added */
+    .sbar_collapsed .page-container {
+        padding-left: 0;
+    }
+
+    .sbar_collapsed .sidebar-menu {
+        left: -90% !important;
+    }
+
+    .sbar_collapsed .nav-btn {
+        position: initial;
+        background: none;
+        padding: 0;
+        margin: 10px 30px 0 0;
+    }
+
+    .sbar_collapsed .nav-btn span {
+        background: #b3aaaa;
+    }
+}
+
+/* Optional: For larger desktops (≥1366px), use wider sidebar if needed */
+@media (min-width: 1366px) {
+    .page-container {
+        padding-left: 365px;
+    }
+    .sidebar-menu {
+        width: 365px;
+    }
+    .nav-btn {
+        left: 363px;
+    }
+}
 }
