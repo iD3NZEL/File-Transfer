@@ -86,12 +86,12 @@ $_SESSION['role'] = ($_SESSION['id'] == 1) ? 'admin' : 'user';
                                     <label class="custom-control-label" for="customControlAutosizing">Remember Me</label>
                                 </div>
                             </div>
-                            <div class="col-6 text-right">
+                            <!-- <div class="col-6 text-right">
                                 <a href="#">Forgot Password?</a>
-                            </div>
+                            </div> -->
                         </div>
                         <div class="submit-btn-area">
-                            <button id="form_submit" type="submit">Submit <i class="ti-arrow-right"></i></button>
+                            <button id="form_submit" type="submit">Log in <i class="ti-arrow-right"></i></button>
                             <!-- <div class="login-other row mt-4">
                                 <div class="col-6">
                                     <a class="fb-login" href="#">Log in with <i class="fa fa-facebook"></i></a>
