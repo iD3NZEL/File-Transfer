@@ -315,20 +315,19 @@ input[type="file"] {
 /*-------------------- 2.1 Sidebar Menu -------------------*/
 
 .sidebar-menu {
-    position: absolute;
+    position: absolute;  /* keep sidebar absolute */
     left: 0;
     top: 0;
-    flex-shrink: 0;
     z-index: 99;
-    height: 100vh;
+    height: 100vh;       /* full viewport height */
     min-width: 250px;
     width: 280px;
-    height: 120%;
     overflow: hidden;
     background: #062676;
     box-shadow: 2px 0 32px rgba(0, 0, 0, 0.05);
-    -webkit-transition: all 0.3s ease 0s;
     transition: all 0.3s ease 0s;
+    display: flex;
+    flex-direction: column;
 }
 
 .sbar_collapsed .sidebar-menu {
@@ -3625,17 +3624,18 @@ input:not(:placeholder-shown) ~ .reset {
 }
 
 .btn-logout{
-    position: relative;
-    bottom:15%;
-    margin-top: 100%;
-    margin-left: 20%;
-    width: 60%;
+    position: absolute;  
+    bottom: 60px;        
+    left: 10%;           
+    width: 80%;         
     height: 50px;
     background: linear-gradient(90deg, rgb(8, 3, 109) 0%, rgba(9, 9, 121, 1) 35%, rgba(0, 212, 255, 1) 100%);
     border-radius: 10px;
     color: white;
     font-size: 15px;
     border: solid #15f4ee 2px;
+    cursor: pointer;
+    text-align: center;
 }
 
 .btn-logout i{

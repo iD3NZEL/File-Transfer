@@ -2,6 +2,11 @@
 session_start();
 include('db_connect.php'); // your existing database connection
 
+// ✅ Redirect if not logged in
+if (!isset($_SESSION['id'])) {
+    header("Location: login.php");
+    exit;
+}
 // Ensure user is logged in
 if (!isset($_SESSION['username'])) {
     header('Location: login.php');

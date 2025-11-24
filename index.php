@@ -1,30 +1,17 @@
 <?php
-ob_start();
 session_start();
 include('db_connect.php');
 
-if (!isset($_SESSION['username'])) {
-    header('Location: login.php');
+if (!isset($_SESSION['id'])) {
+    header("Location: login.php");
     exit();
 }
-
-ob_end_flush();
 
 $username = $_SESSION['username'];
 
 // Fetch user info from DB to get ID
-$user_id = null;
-if (isset($conn) && $conn instanceof mysqli) {
-    if ($stmt = $conn->prepare("SELECT id FROM users WHERE username = ? LIMIT 1")) {
-        $stmt->bind_param("s", $username);
-        $stmt->execute();
-        $stmt->bind_result($uid);
-        if ($stmt->fetch()) {
-            $user_id = $uid;
-        }
-        $stmt->close();
-    }
-}
+$user_id = $_SESSION['id'];
+
 
 // Check if the user is an admin
 $is_admin = ($user_id === 1);

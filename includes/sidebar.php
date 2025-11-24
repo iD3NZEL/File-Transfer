@@ -23,7 +23,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                         <a href="user_management.php"><i class="ti-user"></i><span>Users</span></a>
                     </li>
                     <?php endif; ?>
-                    <button class="btn-logout" onclick="location.href='login.php'"><i class="ti-lock"></i><span>Logout</span></button>
+                    <button class="btn-logout" onclick="location.href='logout.php'"><i class="ti-lock"></i><span>Logout</span></button>
                     
                 </ul>
             </nav>

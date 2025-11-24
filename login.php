@@ -20,7 +20,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         if (password_verify($password, $row['password'])) {
             $_SESSION['id'] = $row['id'];
 $_SESSION['username'] = $row['username'];
-$_SESSION['role'] = ($_SESSION['id'] == 1) ? 'admin' : 'user';
+$_SESSION['role'] = ($_SESSION['id'] == 1 ) ? 'admin' : 'user';
 
             header("Location: index.php");
             exit;
