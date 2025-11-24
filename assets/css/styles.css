@@ -69,19 +69,33 @@ html {
 /* Responsive container and helpers */
  body{
     position: relative;
-    background-image: url('../images/bg/WBG.jpg');
+    /* background-image: url('../images/bg/WBG.jpg');
     background-size: cover;
     background-position: center;
-    background-repeat: no-repeat;
+    background-repeat: no-repeat; */
     height: 100vh;
     margin: 0;
+    background-color: #F3F8FB;
  }
  
-/* Hide login background on all dashboard/admin pages */
-body:not(.login-area):not(.login-page) {
-    background-image: none !important;
-    background-color: #F3F8FB !important;
+body.login-area,
+body.login-page {
+    background-image: url('../images/bg/WBG.jpg') !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed;
+    background-color: transparent !important;
 }
+
+body.login-area::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(6, 38, 118, 0.75); /* dark blue overlay */
+    z-index: 1;
+}
+.login-box { position: relative; z-index: 2; }
  
 img, svg, video {
     max-width: 100%;
@@ -1801,7 +1815,6 @@ input:not(:placeholder-shown) ~ .reset {
     color: #e1e1e1;
 }
 
-.member-box .media-body {}
 
 .member-box .media-body p {
     font-size: 18px;

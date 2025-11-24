@@ -46,7 +46,7 @@ $_SESSION['role'] = ($_SESSION['id'] == 1) ? 'admin' : 'user';
 
 
 
-<body>
+<body class="login-area">
     
     <div id="preloader">
         <div class="loader"></div>
