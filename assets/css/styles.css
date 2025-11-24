@@ -2856,10 +2856,23 @@ input:not(:placeholder-shown) ~ .reset {
     }
 
     .login-area1 {
-        background-size: auto;
-        background-position: center;
-        background-repeat: no-repeat;
-        background-attachment: fixed;
+        background-image: url('../images/bg/WBG.jpg') !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed;
+    background-color: transparent !important;
+    background-blend-mode: multiply;
+    background-color: rgba(42, 96, 161, 0.82);
+    }
+
+    .login-area1::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(8, 32, 95, 0.85); /* dark blue overlay */
+    z-index: 1;
+    pointer-events: none;
     }
 
     .login-box {
@@ -2890,7 +2903,7 @@ input:not(:placeholder-shown) ~ .reset {
         width: 600px;
         max-width: 100%;
         background: #fff;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.182)
+        box-shadow: 0 10px 30px rgba(255, 255, 255, 0.521)
 
     }
 

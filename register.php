@@ -78,7 +78,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <div class="loader1"></div>
     </div>
 
-    <div class="login-area">
+    <div class="login-area1">
         <div class="container">
             <div class="login-box1 ptb--10">
                 <form method="POST" action="" class="form1">
